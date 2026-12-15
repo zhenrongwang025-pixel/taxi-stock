@@ -1,275 +1,517 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+
+<html lang="zh-Hant">
+
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2685.7">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px Courier; -webkit-text-stroke: #000000}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px Courier; -webkit-text-stroke: #000000; min-height: 16.0px}
-    span.s1 {font-kerning: none}
-  </style>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Wonder 工作日誌</title>
+
+<style>
+
+*{box-sizing:border-box;font-family:system-ui,sans-serif;margin:0;padding:0}
+
+body{background:#f4f5f7;padding:12px;color:#222}
+
+.container{max-width:900px;margin:0 auto}
+
+.card{background:#fff;border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px #0002}
+
+h2{margin-bottom:12px}
+
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+
+input,select,button,textarea{padding:9px 10px;border:1px solid #ccc;border-radius:6px;font-size:16px}
+
+button{cursor:pointer;background:#2563eb;color:#fff;border:none}
+
+button.secondary{background:#666}
+
+button.danger{background:#dc2626}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+
+th{background:#eee}
+
+.hidden{display:none}
+
+.alert{padding:10px;border-radius:6px;margin:10px 0}
+
+.ok{background:#dcfce7;color:#166534}
+
+.err{background:#fee2e2;color:#991b1b}
+
+.low{color:#b91c1c;font-weight:bold}
+
+</style>
+
+
+
 </head>
+
 <body>
-<p class="p1"><span class="s1">&lt;!DOCTYPE html&gt;</span></p>
-<p class="p1"><span class="s1">&lt;html lang="zh-Hant"&gt;</span></p>
-<p class="p1"><span class="s1">&lt;head&gt;</span></p>
-<p class="p1"><span class="s1">&lt;meta charset="UTF-8"&gt;</span></p>
-<p class="p1"><span class="s1">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</span></p>
-<p class="p1"><span class="s1">&lt;title&gt;Wonder 工作日誌&lt;/title&gt;</span></p>
-<p class="p1"><span class="s1">&lt;style&gt;</span></p>
-<p class="p1"><span class="s1">*{box-sizing:border-box;font-family:system-ui,sans-serif;margin:0;padding:0}</span></p>
-<p class="p1"><span class="s1">body{background:#f4f5f7;padding:12px;color:#222}</span></p>
-<p class="p1"><span class="s1">.container{max-width:900px;margin:0 auto}</span></p>
-<p class="p1"><span class="s1">.card{background:#fff;border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px #0002}</span></p>
-<p class="p1"><span class="s1">h2{margin-bottom:12px}</span></p>
-<p class="p1"><span class="s1">.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}</span></p>
-<p class="p1"><span class="s1">input,select,button,textarea{padding:9px 10px;border:1px solid #ccc;border-radius:6px;font-size:16px}</span></p>
-<p class="p1"><span class="s1">button{cursor:pointer;background:#2563eb;color:#fff;border:none}</span></p>
-<p class="p1"><span class="s1">button.secondary{background:#666}</span></p>
-<p class="p1"><span class="s1">button.danger{background:#dc2626}</span></p>
-<p class="p1"><span class="s1">.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}</span></p>
-<p class="p1"><span class="s1">table{width:100%;border-collapse:collapse;font-size:14px}</span></p>
-<p class="p1"><span class="s1">th,td{border:1px solid #ddd;padding:8px;text-align:left}</span></p>
-<p class="p1"><span class="s1">th{background:#eee}</span></p>
-<p class="p1"><span class="s1">.hidden{display:none}</span></p>
-<p class="p1"><span class="s1">.alert{padding:10px;border-radius:6px;margin:10px 0}</span></p>
-<p class="p1"><span class="s1">.ok{background:#dcfce7;color:#166534}</span></p>
-<p class="p1"><span class="s1">.err{background:#fee2e2;color:#991b1b}</span></p>
-<p class="p1"><span class="s1">.low{color:#b91c1c;font-weight:bold}</span></p>
-<p class="p1"><span class="s1">&lt;/style&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/head&gt;</span></p>
-<p class="p1"><span class="s1">&lt;body&gt;</span></p>
-<p class="p1"><span class="s1">&lt;div class="container"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;!-- 登入 --&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;div id="loginBox" class="card"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;h2&gt;Wonder 工作日誌｜登入&lt;/h2&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div class="row"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;input id="pwdInput" type="password" placeholder="輸入密碼"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;button onclick="doLogin()"&gt;登入&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div id="loginMsg" class="alert hidden"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;!-- 主介面 --&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;div id="mainBox" class="hidden"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div class="card"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;h2&gt;總覽&lt;/h2&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="row"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;button onclick="loadStock()"&gt;重新整理庫存&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;button onclick="showTab('stockTab')"&gt;庫存列表&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;button onclick="showTab('formTab')"&gt;出入庫&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;button onclick="showTab('logTab')"&gt;動作紀錄&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div id="summary"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;!-- 庫存表 --&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div id="stockTab" class="card"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;h2&gt;庫存列表&lt;/h2&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div id="stockList"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;!-- 出入庫表單 --&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div id="formTab" class="card hidden"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;h2&gt;出入庫單&lt;/h2&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="row"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;select id="actionType"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;option value="in"&gt;入庫&lt;/option&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;option value="install"&gt;新裝&lt;/option&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;option value="replace"&gt;更換&lt;/option&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;option value="ship"&gt;出貨&lt;/option&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/select&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;select id="itemSel"&gt;&lt;/select&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;input id="qty" type="number" min="1" value="1" placeholder="數量"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;select id="handler"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;option value="斌哥"&gt;斌哥&lt;/option&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">          </span>&lt;option value="阿榮"&gt;阿榮&lt;/option&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/select&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="row" id="plateRow"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;input id="plate" placeholder="車牌（首字大寫英文字母）"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;input id="contact" placeholder="聯絡電話"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="row" id="reasonRow"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;textarea id="changeReason" placeholder="更換原因"&gt;&lt;/textarea&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="row" id="receiverRow"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;input id="receiver" placeholder="收貨方"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div class="row"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;button onclick="submitStock()"&gt;送出&lt;/button&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div id="formMsg" class="alert hidden"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;!-- 紀錄 --&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;div id="logTab" class="card hidden"&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;h2&gt;動作紀錄&lt;/h2&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;div id="logList"&gt;&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/div&gt;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">&lt;script&gt;</span></p>
-<p class="p1"><span class="s1">const API = "https://taxi-stock2-api.zhenrongwang025.workers.dev";</span></p>
-<p class="p1"><span class="s1">const itemList = [</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>"Taxi咪錶","N96pos機","POS機座","Taxi旗燈","豐田四座殼","豐田混能殼","MIFA殼",</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>"豐田四座三叉牌","小露寶三叉牌","大露寶三叉牌","BYD5座三叉牌","BYD6座三叉牌","五菱三叉牌","創維三叉牌"</span></p>
-<p class="p1"><span class="s1">];</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">// 登入</span></p>
-<p class="p1"><span class="s1">async function doLogin(){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const pwd = document.getElementById("pwdInput").value.trim();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const res = await fetch(`${API}/api/pass`);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const cfg = await res.json();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const msgBox = document.getElementById("loginMsg");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(cfg &amp;&amp; cfg.password === pwd){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>document.getElementById("loginBox").classList.add("hidden");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>document.getElementById("mainBox").classList.remove("hidden");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>fillItemSel();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>loadStock();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>loadLog();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}else{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>msgBox.textContent = "密碼錯誤";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>msgBox.className = "alert err";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>msgBox.classList.remove("hidden");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">// 切換頁籤</span></p>
-<p class="p1"><span class="s1">function showTab(id){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>document.querySelectorAll("#mainBox &gt; div.card").forEach(el=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>if(el.id.endsWith("Tab")) el.classList.add("hidden");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>});</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>document.getElementById(id).classList.remove("hidden");</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">// 填入商品下拉</span></p>
-<p class="p1"><span class="s1">function fillItemSel(){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const sel = document.getElementById("itemSel");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>sel.innerHTML = "";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>itemList.forEach(it=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const opt = document.createElement("option");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>opt.value = it; opt.textContent = it;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>sel.appendChild(opt);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>})</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">// 載入庫存</span></p>
-<p class="p1"><span class="s1">async function loadStock(){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const r = await fetch(`${API}/api/stock`);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const stock = await r.json();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const wrap = document.getElementById("stockList");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const sumWrap = document.getElementById("summary");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let html = `&lt;table&gt;&lt;tr&gt;&lt;th&gt;物品&lt;/th&gt;&lt;th&gt;庫存&lt;/th&gt;&lt;/tr&gt;`;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>stock.forEach(row=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>const lowClass = row.quantity &lt;= 3 ? "low" : "";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>html += `&lt;tr&gt;&lt;td&gt;${row.item_name}&lt;/td&gt;&lt;td class="${lowClass}"&gt;${row.quantity}&lt;/td&gt;&lt;/tr&gt;`;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>})</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>html += `&lt;/table&gt;`;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>wrap.innerHTML = html;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>sumWrap.innerHTML = `&lt;p&gt;已載入庫存項目：${stock.length}&lt;/p&gt;`;</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">// 載入紀錄</span></p>
-<p class="p1"><span class="s1">async function loadLog(){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const r = await fetch(`${API}/api/log`);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const logs = await r.json();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const wrap = document.getElementById("logList");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let html = `&lt;table&gt;&lt;tr&gt;&lt;th&gt;時間&lt;/th&gt;&lt;th&gt;類型&lt;/th&gt;&lt;th&gt;物品&lt;/th&gt;&lt;th&gt;數量&lt;/th&gt;&lt;th&gt;經手&lt;/th&gt;&lt;th&gt;車牌&lt;/th&gt;&lt;th&gt;收貨方&lt;/th&gt;&lt;/tr&gt;`;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>logs.forEach(row=&gt;{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>html += `&lt;tr&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;td&gt;${row.created_at}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;td&gt;${row.action_type}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;td&gt;${row.item_name}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;td&gt;${row.qty}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;td&gt;${row.handler}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;td&gt;${row.plate_no||""}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>&lt;td&gt;${row.receiver||""}&lt;/td&gt;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/tr&gt;`;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>})</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>html += `&lt;/table&gt;`;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>wrap.innerHTML = html;</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">// 送出表單</span></p>
-<p class="p1"><span class="s1">async function submitStock(){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const type = document.getElementById("actionType").value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const item = document.getElementById("itemSel").value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let qty = Number(document.getElementById("qty").value);</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const handler = document.getElementById("handler").value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const plate = document.getElementById("plate").value.trim();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const contact = document.getElementById("contact").value.trim();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const reason = document.getElementById("changeReason").value.trim();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const receiver = document.getElementById("receiver").value.trim();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const msgBox = document.getElementById("formMsg");</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>// 規則：入庫為 +，出庫類型為負</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(type === "in"){}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>else qty = -Math.abs(qty);</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>// 校驗</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>let ok = true;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(["install","replace"].includes(type)){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>if(!/^[A-Z]/.test(plate)){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>msgBox.textContent = "新裝 / 更換，車牌須以大寫英文字母開頭";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>msgBox.className = "alert err"; msgBox.classList.remove("hidden");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>ok = false;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>if(!contact){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>msgBox.textContent = "新裝 / 更換，聯絡電話必填";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>msgBox.className = "alert err"; msgBox.classList.remove("hidden");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">      </span>ok = false;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(type === "ship" &amp;&amp; !receiver){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>msgBox.textContent = "出貨，收貨方必填";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>msgBox.className = "alert err"; msgBox.classList.remove("hidden");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>ok = false;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(type === "replace" &amp;&amp; !reason){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>msgBox.textContent = "更換，更換原因必填";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>msgBox.className = "alert err"; msgBox.classList.remove("hidden");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>ok = false;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(!ok) return;</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const payload = {</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>item_name: item, qty,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>action_type: type, handler,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>plate_no: plate, contact,</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>change_reason: reason, receiver</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>};</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const res = await fetch(`${API}/api/stock`,{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>method:"POST",</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>headers:{"Content-Type":"application/json"},</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>body:JSON.stringify(payload)</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>});</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const ret = await res.json();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>if(ret.ok){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>msgBox.textContent = "提交成功";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>msgBox.className = "alert ok";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>msgBox.classList.remove("hidden");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>loadStock(); loadLog();</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}else{</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>msgBox.textContent = "提交失敗";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>msgBox.className = "alert err";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>msgBox.classList.remove("hidden");</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>}</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p2"><span class="s1"></span><br></p>
-<p class="p1"><span class="s1">// 切換類型時顯示隱藏欄位</span></p>
-<p class="p1"><span class="s1">document.getElementById("actionType").onchange = function(){</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>const v = this.value;</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>document.getElementById("plateRow").style.display = ["install","replace"].includes(v) ? "flex":"none";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>document.getElementById("reasonRow").style.display = v==="replace" ? "block":"none";</span></p>
-<p class="p1"><span class="s1"><span class="Apple-converted-space">  </span>document.getElementById("receiverRow").style.display = v==="ship" ? "flex":"none";</span></p>
-<p class="p1"><span class="s1">}</span></p>
-<p class="p1"><span class="s1">&lt;/script&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/body&gt;</span></p>
-<p class="p1"><span class="s1">&lt;/html&gt;</span></p>
+
+<div class="container">
+
+  <!-- 登入 -->
+
+  <div id="loginBox" class="card">
+
+    <h2>Wonder 工作日誌｜登入</h2>
+
+    <div class="row">
+
+      <input id="pwdInput" type="password" placeholder="輸入密碼">
+
+      <button onclick="doLogin()">登入</button>
+
+    </div>
+
+    <div id="loginMsg" class="alert hidden"></div>
+
+  </div>
+
+
+
+  <!-- 主介面 -->
+
+  <div id="mainBox" class="hidden">
+
+    <div class="card">
+
+      <h2>總覽</h2>
+
+      <div class="row">
+
+        <button onclick="loadStock()">重新整理庫存</button>
+
+        <button onclick="showTab('stockTab')">庫存列表</button>
+
+        <button onclick="showTab('formTab')">出入庫</button>
+
+        <button onclick="showTab('logTab')">動作紀錄</button>
+
+      </div>
+
+      <div id="summary"></div>
+
+    </div>
+
+
+
+    <!-- 庫存表 -->
+
+    <div id="stockTab" class="card">
+
+      <h2>庫存列表</h2>
+
+      <div id="stockList"></div>
+
+    </div>
+
+
+
+    <!-- 出入庫表單 -->
+
+    <div id="formTab" class="card hidden">
+
+      <h2>出入庫單</h2>
+
+      <div class="row">
+
+        <select id="actionType">
+
+          <option value="in">入庫</option>
+
+          <option value="install">新裝</option>
+
+          <option value="replace">更換</option>
+
+          <option value="ship">出貨</option>
+
+        </select>
+
+        <select id="itemSel"></select>
+
+        <input id="qty" type="number" min="1" value="1" placeholder="數量">
+
+        <select id="handler">
+
+          <option value="斌哥">斌哥</option>
+
+          <option value="阿榮">阿榮</option>
+
+        </select>
+
+      </div>
+
+      <div class="row" id="plateRow">
+
+        <input id="plate" placeholder="車牌（首字大寫英文字母）">
+
+        <input id="contact" placeholder="聯絡電話">
+
+      </div>
+
+      <div class="row" id="reasonRow">
+
+        <textarea id="changeReason" placeholder="更換原因"></textarea>
+
+      </div>
+
+      <div class="row" id="receiverRow">
+
+        <input id="receiver" placeholder="收貨方">
+
+      </div>
+
+      <div class="row">
+
+        <button onclick="submitStock()">送出</button>
+
+      </div>
+
+      <div id="formMsg" class="alert hidden"></div>
+
+    </div>
+
+
+
+    <!-- 紀錄 -->
+
+    <div id="logTab" class="card hidden">
+
+      <h2>動作紀錄</h2>
+
+      <div id="logList"></div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<script>
+
+const API = "https://taxi-stock2-api.zhenrongwang025.workers.dev";
+
+const itemList = [
+
+  "Taxi咪錶","N96pos機","POS機座","Taxi旗燈","豐田四座殼","豐田混能殼","MIFA殼",
+
+  "豐田四座三叉牌","小露寶三叉牌","大露寶三叉牌","BYD5座三叉牌","BYD6座三叉牌","五菱三叉牌","創維三叉牌"
+
+];
+
+
+
+// 登入
+
+async function doLogin(){
+
+  const pwd = document.getElementById("pwdInput").value.trim();
+
+  const res = await fetch(`${API}/api/pass`);
+
+  const cfg = await res.json();
+
+  const msgBox = document.getElementById("loginMsg");
+
+  if(cfg && cfg.password === pwd){
+
+    document.getElementById("loginBox").classList.add("hidden");
+
+    document.getElementById("mainBox").classList.remove("hidden");
+
+    fillItemSel();
+
+    loadStock();
+
+    loadLog();
+
+  }else{
+
+    msgBox.textContent = "密碼錯誤";
+
+    msgBox.className = "alert err";
+
+    msgBox.classList.remove("hidden");
+
+  }
+
+}
+
+
+
+// 切換頁籤
+
+function showTab(id){
+
+  document.querySelectorAll("#mainBox > div.card").forEach(el=>{
+
+    if(el.id.endsWith("Tab")) el.classList.add("hidden");
+
+  });
+
+  document.getElementById(id).classList.remove("hidden");
+
+}
+
+
+
+// 填入商品下拉
+
+function fillItemSel(){
+
+  const sel = document.getElementById("itemSel");
+
+  sel.innerHTML = "";
+
+  itemList.forEach(it=>{
+
+    const opt = document.createElement("option");
+
+    opt.value = it; opt.textContent = it;
+
+    sel.appendChild(opt);
+
+  })
+
+}
+
+
+
+// 載入庫存
+
+async function loadStock(){
+
+  const r = await fetch(`${API}/api/stock`);
+
+  const stock = await r.json();
+
+  const wrap = document.getElementById("stockList");
+
+  const sumWrap = document.getElementById("summary");
+
+  let html = `<table><tr><th>物品</th><th>庫存</th></tr>`;
+
+  stock.forEach(row=>{
+
+    const lowClass = row.quantity <= 3 ? "low" : "";
+
+    html += `<tr><td>${row.item_name}</td><td class="${lowClass}">${row.quantity}</td></tr>`;
+
+  })
+
+  html += `</table>`;
+
+  wrap.innerHTML = html;
+
+  sumWrap.innerHTML = `<p>已載入庫存項目：${stock.length}</p>`;
+
+}
+
+
+
+// 載入紀錄
+
+async function loadLog(){
+
+  const r = await fetch(`${API}/api/log`);
+
+  const logs = await r.json();
+
+  const wrap = document.getElementById("logList");
+
+  let html = `<table><tr><th>時間</th><th>類型</th><th>物品</th><th>數量</th><th>經手</th><th>車牌</th><th>收貨方</th></tr>`;
+
+  logs.forEach(row=>{
+
+    html += `<tr>
+
+      <td>${row.created_at}</td>
+
+      <td>${row.action_type}</td>
+
+      <td>${row.item_name}</td>
+
+      <td>${row.qty}</td>
+
+      <td>${row.handler}</td>
+
+      <td>${row.plate_no||""}</td>
+
+      <td>${row.receiver||""}</td>
+
+    </tr>`;
+
+  })
+
+  html += `</table>`;
+
+  wrap.innerHTML = html;
+
+}
+
+
+
+// 送出表單
+
+async function submitStock(){
+
+  const type = document.getElementById("actionType").value;
+
+  const item = document.getElementById("itemSel").value;
+
+  let qty = Number(document.getElementById("qty").value);
+
+  const handler = document.getElementById("handler").value;
+
+  const plate = document.getElementById("plate").value.trim();
+
+  const contact = document.getElementById("contact").value.trim();
+
+  const reason = document.getElementById("changeReason").value.trim();
+
+  const receiver = document.getElementById("receiver").value.trim();
+
+  const msgBox = document.getElementById("formMsg");
+
+
+
+  // 規則：入庫為 +，出庫類型為負
+
+  if(type === "in"){}
+
+  else qty = -Math.abs(qty);
+
+
+
+  // 校驗
+
+  let ok = true;
+
+  if(["install","replace"].includes(type)){
+
+    if(!/^[A-Z]/.test(plate)){
+
+      msgBox.textContent = "新裝 / 更換，車牌須以大寫英文字母開頭";
+
+      msgBox.className = "alert err"; msgBox.classList.remove("hidden");
+
+      ok = false;
+
+    }
+
+    if(!contact){
+
+      msgBox.textContent = "新裝 / 更換，聯絡電話必填";
+
+      msgBox.className = "alert err"; msgBox.classList.remove("hidden");
+
+      ok = false;
+
+    }
+
+  }
+
+  if(type === "ship" && !receiver){
+
+    msgBox.textContent = "出貨，收貨方必填";
+
+    msgBox.className = "alert err"; msgBox.classList.remove("hidden");
+
+    ok = false;
+
+  }
+
+  if(type === "replace" && !reason){
+
+    msgBox.textContent = "更換，更換原因必填";
+
+    msgBox.className = "alert err"; msgBox.classList.remove("hidden");
+
+    ok = false;
+
+  }
+
+  if(!ok) return;
+
+
+
+  const payload = {
+
+    item_name: item, qty,
+
+    action_type: type, handler,
+
+    plate_no: plate, contact,
+
+    change_reason: reason, receiver
+
+  };
+
+  const res = await fetch(`${API}/api/stock`,{
+
+    method:"POST",
+
+    headers:{"Content-Type":"application/json"},
+
+    body:JSON.stringify(payload)
+
+  });
+
+  const ret = await res.json();
+
+  if(ret.ok){
+
+    msgBox.textContent = "提交成功";
+
+    msgBox.className = "alert ok";
+
+    msgBox.classList.remove("hidden");
+
+    loadStock(); loadLog();
+
+  }else{
+
+    msgBox.textContent = "提交失敗";
+
+    msgBox.className = "alert err";
+
+    msgBox.classList.remove("hidden");
+
+  }
+
+}
+
+
+
+// 切換類型時顯示隱藏欄位
+
+document.getElementById("actionType").onchange = function(){
+
+  const v = this.value;
+
+  document.getElementById("plateRow").style.display = ["install","replace"].includes(v) ? "flex":"none";
+
+  document.getElementById("reasonRow").style.display = v==="replace" ? "block":"none";
+
+  document.getElementById("receiverRow").style.display = v==="ship" ? "flex":"none";
+
+}
+
+</script>
+
 </body>
+
 </html>
