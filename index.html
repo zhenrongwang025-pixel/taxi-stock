@@ -1,517 +1,322 @@
 <!DOCTYPE html>
-
 <html lang="zh-Hant">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Wonder 工作日誌</title>
-
 <style>
-
-*{box-sizing:border-box;font-family:system-ui,sans-serif;margin:0;padding:0}
-
-body{background:#f4f5f7;padding:12px;color:#222}
-
-.container{max-width:900px;margin:0 auto}
-
-.card{background:#fff;border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px #0002}
-
-h2{margin-bottom:12px}
-
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-
-input,select,button,textarea{padding:9px 10px;border:1px solid #ccc;border-radius:6px;font-size:16px}
-
-button{cursor:pointer;background:#2563eb;color:#fff;border:none}
-
-button.secondary{background:#666}
-
-button.danger{background:#dc2626}
-
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
-
-table{width:100%;border-collapse:collapse;font-size:14px}
-
-th,td{border:1px solid #ddd;padding:8px;text-align:left}
-
-th{background:#eee}
-
-.hidden{display:none}
-
-.alert{padding:10px;border-radius:6px;margin:10px 0}
-
-.ok{background:#dcfce7;color:#166534}
-
-.err{background:#fee2e2;color:#991b1b}
-
-.low{color:#b91c1c;font-weight:bold}
-
+*{
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  margin:0;
+  padding:0;
+}
+body{
+  background:#f3f4f6;
+  padding:16px;
+  color:#222;
+}
+.container{
+  max-width:900px;
+  margin:0 auto;
+}
+.card{
+  background:#fff;
+  border-radius:12px;
+  padding:20px;
+  margin-bottom:16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+h2{
+  margin-bottom:16px;
+  font-size:20px;
+}
+.btn-row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+button{
+  padding:10px 16px;
+  border:none;
+  border-radius:8px;
+  background:#2563eb;
+  color:white;
+  font-size:15px;
+  cursor:pointer;
+}
+button:hover{
+  background:#1d4ed8;
+}
+.form-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px,1fr));
+  gap:12px;
+  margin-bottom:12px;
+}
+input, select, textarea{
+  padding:10px;
+  border:1px solid #d1d5db;
+  border-radius:8px;
+  font-size:15px;
+}
+textarea{
+  resize:vertical;
+  min-height:80px;
+}
+table{
+  width:100%;
+  border-collapse: collapse;
+  font-size:14px;
+}
+th,td{
+  border:1px solid #e5e7eb;
+  padding:10px;
+  text-align:left;
+}
+th{
+  background:#f9fafb;
+}
+.hidden{
+  display:none;
+}
+.login-wrap{
+  max-width:420px;
+  margin:80px auto;
+}
 </style>
-
-
-
 </head>
-
 <body>
-
 <div class="container">
-
-  <!-- 登入 -->
-
-  <div id="loginBox" class="card">
-
-    <h2>Wonder 工作日誌｜登入</h2>
-
-    <div class="row">
-
-      <input id="pwdInput" type="password" placeholder="輸入密碼">
-
-      <button onclick="doLogin()">登入</button>
-
-    </div>
-
-    <div id="loginMsg" class="alert hidden"></div>
-
+  <div id="loginBox" class="card login-wrap">
+    <h2>Wonder 工作日誌 - 登入</h2>
+    <input id="pwdInput" type="password" placeholder="輸入密碼">
+    <button onclick="checkLogin()">登入</button>
   </div>
-
-
-
-  <!-- 主介面 -->
 
   <div id="mainBox" class="hidden">
-
     <div class="card">
-
       <h2>總覽</h2>
-
-      <div class="row">
-
-        <button onclick="loadStock()">重新整理庫存</button>
-
-        <button onclick="showTab('stockTab')">庫存列表</button>
-
-        <button onclick="showTab('formTab')">出入庫</button>
-
-        <button onclick="showTab('logTab')">動作紀錄</button>
-
+      <div class="btn-row">
+        <button onclick="renderStock()">庫存列表</button>
+        <button onclick="renderForm()">出入庫</button>
+        <button onclick="renderLog()">動作紀錄</button>
+        <button onclick="resetStock()">重新整理庫存</button>
       </div>
-
-      <div id="summary"></div>
-
+      <div id="summaryText">已載入庫存項目：0</div>
     </div>
 
-
-
-    <!-- 庫存表 -->
-
-    <div id="stockTab" class="card">
-
-      <h2>庫存列表</h2>
-
-      <div id="stockList"></div>
-
-    </div>
-
-
-
-    <!-- 出入庫表單 -->
-
-    <div id="formTab" class="card hidden">
-
-      <h2>出入庫單</h2>
-
-      <div class="row">
-
-        <select id="actionType">
-
-          <option value="in">入庫</option>
-
-          <option value="install">新裝</option>
-
-          <option value="replace">更換</option>
-
-          <option value="ship">出貨</option>
-
-        </select>
-
-        <select id="itemSel"></select>
-
-        <input id="qty" type="number" min="1" value="1" placeholder="數量">
-
-        <select id="handler">
-
-          <option value="斌哥">斌哥</option>
-
-          <option value="阿榮">阿榮</option>
-
-        </select>
-
-      </div>
-
-      <div class="row" id="plateRow">
-
-        <input id="plate" placeholder="車牌（首字大寫英文字母）">
-
-        <input id="contact" placeholder="聯絡電話">
-
-      </div>
-
-      <div class="row" id="reasonRow">
-
-        <textarea id="changeReason" placeholder="更換原因"></textarea>
-
-      </div>
-
-      <div class="row" id="receiverRow">
-
-        <input id="receiver" placeholder="收貨方">
-
-      </div>
-
-      <div class="row">
-
-        <button onclick="submitStock()">送出</button>
-
-      </div>
-
-      <div id="formMsg" class="alert hidden"></div>
-
-    </div>
-
-
-
-    <!-- 紀錄 -->
-
-    <div id="logTab" class="card hidden">
-
-      <h2>動作紀錄</h2>
-
-      <div id="logList"></div>
-
-    </div>
-
+    <div id="panel"></div>
   </div>
-
 </div>
 
-
-
 <script>
-
-const API = "https://taxi-stock2-api.zhenrongwang025.workers.dev";
-
-const itemList = [
-
-  "Taxi咪錶","N96pos機","POS機座","Taxi旗燈","豐田四座殼","豐田混能殼","MIFA殼",
-
-  "豐田四座三叉牌","小露寶三叉牌","大露寶三叉牌","BYD5座三叉牌","BYD6座三叉牌","五菱三叉牌","創維三叉牌"
-
+const PASSWORD = "123456";
+const GOODS = [
+  "Taxi咪錶",
+  "N96pos機",
+  "POS機座",
+  "Taxi旗燈",
+  "豐田四座殼",
+  "豐田混能殼",
+  "MIFA殼",
+  "豐田四座三叉牌",
+  "小露寶三叉牌",
+  "大露寶三叉牌",
+  "BYD5座三叉牌",
+  "BYD6座三叉牌",
+  "五菱三叉牌",
+  "創維三叉牌"
 ];
+const HANDLERS = ["斌哥","阿榮"];
+const OUT_TYPES = ["新裝","更換","出貨"];
 
+let stock = JSON.parse(localStorage.getItem("w_stock")) || {};
+let logs = JSON.parse(localStorage.getItem("w_log")) || [];
 
+function save(){
+  localStorage.setItem("w_stock", JSON.stringify(stock));
+  localStorage.setItem("w_log", JSON.stringify(logs));
+}
 
-// 登入
-
-async function doLogin(){
-
-  const pwd = document.getElementById("pwdInput").value.trim();
-
-  const res = await fetch(`${API}/api/pass`);
-
-  const cfg = await res.json();
-
-  const msgBox = document.getElementById("loginMsg");
-
-  if(cfg && cfg.password === pwd){
-
+function checkLogin(){
+  const p = document.getElementById("pwdInput").value;
+  if(p === PASSWORD){
     document.getElementById("loginBox").classList.add("hidden");
-
     document.getElementById("mainBox").classList.remove("hidden");
-
-    fillItemSel();
-
-    loadStock();
-
-    loadLog();
-
+    refreshSummary();
+    renderStock();
   }else{
-
-    msgBox.textContent = "密碼錯誤";
-
-    msgBox.className = "alert err";
-
-    msgBox.classList.remove("hidden");
-
+    alert("密碼錯誤");
   }
-
 }
 
-
-
-// 切換頁籤
-
-function showTab(id){
-
-  document.querySelectorAll("#mainBox > div.card").forEach(el=>{
-
-    if(el.id.endsWith("Tab")) el.classList.add("hidden");
-
-  });
-
-  document.getElementById(id).classList.remove("hidden");
-
+function refreshSummary(){
+  const count = Object.keys(stock).length;
+  document.getElementById("summaryText").innerText = `已載入庫存項目：${count}`;
 }
 
-
-
-// 填入商品下拉
-
-function fillItemSel(){
-
-  const sel = document.getElementById("itemSel");
-
-  sel.innerHTML = "";
-
-  itemList.forEach(it=>{
-
-    const opt = document.createElement("option");
-
-    opt.value = it; opt.textContent = it;
-
-    sel.appendChild(opt);
-
-  })
-
+function renderStock(){
+  let html = `<div class="card"><h2>庫存列表</h2>`;
+  html += `<table><tr><th>物品</th><th>數量</th></tr>`;
+  for(let name of GOODS){
+    const qty = stock[name] || 0;
+    html += `<tr><td>${name}</td><td>${qty}</td></tr>`;
+  }
+  html += `</table></div>`;
+  document.getElementById("panel").innerHTML = html;
 }
 
-
-
-// 載入庫存
-
-async function loadStock(){
-
-  const r = await fetch(`${API}/api/stock`);
-
-  const stock = await r.json();
-
-  const wrap = document.getElementById("stockList");
-
-  const sumWrap = document.getElementById("summary");
-
-  let html = `<table><tr><th>物品</th><th>庫存</th></tr>`;
-
-  stock.forEach(row=>{
-
-    const lowClass = row.quantity <= 3 ? "low" : "";
-
-    html += `<tr><td>${row.item_name}</td><td class="${lowClass}">${row.quantity}</td></tr>`;
-
-  })
-
-  html += `</table>`;
-
-  wrap.innerHTML = html;
-
-  sumWrap.innerHTML = `<p>已載入庫存項目：${stock.length}</p>`;
-
-}
-
-
-
-// 載入紀錄
-
-async function loadLog(){
-
-  const r = await fetch(`${API}/api/log`);
-
-  const logs = await r.json();
-
-  const wrap = document.getElementById("logList");
-
-  let html = `<table><tr><th>時間</th><th>類型</th><th>物品</th><th>數量</th><th>經手</th><th>車牌</th><th>收貨方</th></tr>`;
-
-  logs.forEach(row=>{
-
+function renderLog(){
+  let html = `<div class="card"><h2>動作紀錄</h2>`;
+  html += `<table><tr><th>時間</th><th>類型</th><th>物品</th><th>數量</th><th>經手</th><th>車牌</th><th>收貨方</th><th>更換原因</th></tr>`;
+  for(let r of logs.slice(-50).reverse()){
     html += `<tr>
-
-      <td>${row.created_at}</td>
-
-      <td>${row.action_type}</td>
-
-      <td>${row.item_name}</td>
-
-      <td>${row.qty}</td>
-
-      <td>${row.handler}</td>
-
-      <td>${row.plate_no||""}</td>
-
-      <td>${row.receiver||""}</td>
-
+      <td>${r.time}</td>
+      <td>${r.actType}</td>
+      <td>${r.goods}</td>
+      <td>${r.qty}</td>
+      <td>${r.handler}</td>
+      <td>${r.plate || ""}</td>
+      <td>${r.receiver || ""}</td>
+      <td>${r.reason || ""}</td>
     </tr>`;
-
-  })
-
-  html += `</table>`;
-
-  wrap.innerHTML = html;
-
+  }
+  html += `</table></div>`;
+  document.getElementById("panel").innerHTML = html;
 }
 
+function renderForm(){
+  let goodsOpt = GOODS.map(x=>`<option value="${x}">${x}</option>`).join("");
+  let handlerOpt = HANDLERS.map(x=>`<option value="${x}">${x}</option>`).join("");
+  let outOpt = OUT_TYPES.map(x=>`<option value="${x}">${x}</option>`).join("");
 
+  const html = `
+  <div class="card">
+    <h2>出入庫單</h2>
+    <div class="form-grid">
+      <select id="ioType" onchange="toggleFields()">
+        <option value="in">入庫</option>
+        <option value="out">出庫</option>
+      </select>
+      <select id="selGoods">${goodsOpt}</select>
+      <input id="inpQty" type="number" min="1" value="1" placeholder="數量">
+      <select id="selHandler">${handlerOpt}</select>
 
-// 送出表單
+      <div id="outTypeWrap" class="hidden">
+        <select id="outType">${outOpt}</select>
+      </div>
+      <div id="plateWrap" class="hidden">
+        <input id="inpPlate" placeholder="車牌（首字大寫英文字母）">
+      </div>
+      <div id="telWrap" class="hidden">
+        <input id="inpTel" placeholder="聯絡電話">
+      </div>
+      <div id="reasonWrap" class="hidden">
+        <textarea id="inpReason" placeholder="更換原因"></textarea>
+      </div>
+      <div id="recvWrap" class="hidden">
+        <input id="inpRecv" placeholder="收貨方">
+      </div>
+    </div>
+    <button onclick="submitIo()">送出</button>
+  </div>`;
+  document.getElementById("panel").innerHTML = html;
+}
 
-async function submitStock(){
+function toggleFields(){
+  const io = document.getElementById("ioType").value;
+  const outType = document.getElementById("outType");
+  const showOut = io === "out";
 
-  const type = document.getElementById("actionType").value;
+  document.getElementById("outTypeWrap").classList.toggle("hidden", !showOut);
+  document.getElementById("plateWrap").classList.toggle("hidden", !showOut);
+  document.getElementById("telWrap").classList.toggle("hidden", !showOut);
+  document.getElementById("reasonWrap").classList.toggle("hidden", !showOut);
+  document.getElementById("recvWrap").classList.toggle("hidden", !showOut);
+}
 
-  const item = document.getElementById("itemSel").value;
+function submitIo(){
+  const io = document.getElementById("ioType").value;
+  const goods = document.getElementById("selGoods").value;
+  const qty = Number(document.getElementById("inpQty").value);
+  const handler = document.getElementById("selHandler").value;
 
-  let qty = Number(document.getElementById("qty").value);
+  if(!qty || qty <= 0){
+    alert("數量不正確");
+    return;
+  }
 
-  const handler = document.getElementById("handler").value;
+  let actType = "入庫";
+  let plate = "";
+  let tel = "";
+  let reason = "";
+  let receiver = "";
 
-  const plate = document.getElementById("plate").value.trim();
+  if(io === "out"){
+    actType = document.getElementById("outType").value;
+    plate = document.getElementById("inpPlate").value.trim();
+    tel = document.getElementById("inpTel").value.trim();
+    reason = document.getElementById("inpReason").value.trim();
+    receiver = document.getElementById("inpRecv").value.trim();
 
-  const contact = document.getElementById("contact").value.trim();
-
-  const reason = document.getElementById("changeReason").value.trim();
-
-  const receiver = document.getElementById("receiver").value.trim();
-
-  const msgBox = document.getElementById("formMsg");
-
-
-
-  // 規則：入庫為 +，出庫類型為負
-
-  if(type === "in"){}
-
-  else qty = -Math.abs(qty);
-
-
-
-  // 校驗
-
-  let ok = true;
-
-  if(["install","replace"].includes(type)){
-
-    if(!/^[A-Z]/.test(plate)){
-
-      msgBox.textContent = "新裝 / 更換，車牌須以大寫英文字母開頭";
-
-      msgBox.className = "alert err"; msgBox.classList.remove("hidden");
-
-      ok = false;
-
+    if(actType === "新裝" || actType === "更換"){
+      if(!plate || !/^[A-Z]/.test(plate)){
+        alert("車牌必須填寫，首字為大寫英文字母");
+        return;
+      }
+      if(!tel){
+        alert("聯絡電話必填");
+        return;
+      }
+      if(actType === "更換" && !reason){
+        alert("更換原因必填");
+        return;
+      }
+    }
+    if(actType === "出貨" && !receiver){
+      alert("收貨方必填");
+      return;
     }
 
-    if(!contact){
-
-      msgBox.textContent = "新裝 / 更換，聯絡電話必填";
-
-      msgBox.className = "alert err"; msgBox.classList.remove("hidden");
-
-      ok = false;
-
+    if((stock[goods] || 0) < qty){
+      alert("庫存不足");
+      return;
     }
-
-  }
-
-  if(type === "ship" && !receiver){
-
-    msgBox.textContent = "出貨，收貨方必填";
-
-    msgBox.className = "alert err"; msgBox.classList.remove("hidden");
-
-    ok = false;
-
-  }
-
-  if(type === "replace" && !reason){
-
-    msgBox.textContent = "更換，更換原因必填";
-
-    msgBox.className = "alert err"; msgBox.classList.remove("hidden");
-
-    ok = false;
-
-  }
-
-  if(!ok) return;
-
-
-
-  const payload = {
-
-    item_name: item, qty,
-
-    action_type: type, handler,
-
-    plate_no: plate, contact,
-
-    change_reason: reason, receiver
-
-  };
-
-  const res = await fetch(`${API}/api/stock`,{
-
-    method:"POST",
-
-    headers:{"Content-Type":"application/json"},
-
-    body:JSON.stringify(payload)
-
-  });
-
-  const ret = await res.json();
-
-  if(ret.ok){
-
-    msgBox.textContent = "提交成功";
-
-    msgBox.className = "alert ok";
-
-    msgBox.classList.remove("hidden");
-
-    loadStock(); loadLog();
-
+    stock[goods] -= qty;
   }else{
-
-    msgBox.textContent = "提交失敗";
-
-    msgBox.className = "alert err";
-
-    msgBox.classList.remove("hidden");
-
+    stock[goods] = (stock[goods] || 0) + qty;
   }
 
+  const now = new Date().toLocaleString("zh-HK");
+  logs.push({
+    time: now,
+    actType,
+    goods,
+    qty,
+    handler,
+    plate,
+    tel,
+    reason,
+    receiver
+  });
+  save();
+  refreshSummary();
+  renderStock();
+  alert("儲存成功");
 }
 
-
-
-// 切換類型時顯示隱藏欄位
-
-document.getElementById("actionType").onchange = function(){
-
-  const v = this.value;
-
-  document.getElementById("plateRow").style.display = ["install","replace"].includes(v) ? "flex":"none";
-
-  document.getElementById("reasonRow").style.display = v==="replace" ? "block":"none";
-
-  document.getElementById("receiverRow").style.display = v==="ship" ? "flex":"none";
-
+function resetStock(){
+  if(confirm("確定重新整理庫存？不會清空紀錄，只補齊商品項目。")){
+    for(let g of GOODS){
+      if(stock[g] === undefined) stock[g] = 0;
+    }
+    save();
+    refreshSummary();
+    renderStock();
+  }
 }
-
 </script>
-
 </body>
-
 </html>
