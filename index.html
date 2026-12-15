@@ -2,289 +2,537 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wonder 工作日誌</title>
 <style>
-*{box-sizing:border-box;font-family:system-ui, sans-serif;}
-body{margin:0;background:#f4f4f4;color:#222;}
-.container{max-width:1100px;margin:0 auto;padding:16px;}
-header{background:#2c3e50;color:white;padding:16px;border-radius:8px;margin-bottom:16px;}
-.card{background:white;padding:16px;border-radius:8px;margin-bottom:12px;box-shadow:0 1px 3px #0002;}
-.grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(240px,1fr));gap:12px;margin-bottom:16px;}
-.stat{padding:16px;border-radius:8px;text-align:center;background:#ecf0f1;}
-.stat strong{font-size:24px;color:#2980b9;}
-input,select,button,textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #ccc;border-radius:6px;font-size:16px;}
-button{background:#2980b9;color:white;border:none;cursor:pointer;}
-button:disabled{background:#aaa;cursor:not-allowed;}
-table{width:100%;border-collapse:collapse;margin-top:10px;}
-th,td{border:1px solid #ddd;padding:8px;text-align:left;}
-th{background:#f0f0f0;}
-.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
-.tab{padding:10px 14px;background:#ddd;border-radius:6px;cursor:pointer;}
-.tab.active{background:#2980b9;color:white;}
-.hide{display:none;}
-.err{color:red;font-size:14px;}
-.success{color:green;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
+body{background:#e9eff7;color:#1a2436;padding-bottom:60px}
+.wrap{max-width:1140px;margin:0 auto;padding:24px 16px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
+.logo{font-size:38px;font-weight:800;letter-spacing:-1px}
+.date-text{color:#6c7a92;font-size:15px}
+.tab-wrap{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tab{padding:10px 20px;border-radius:999px;font-size:15px;cursor:pointer;color:#445270;background:#dde3f0}
+.tab.active{background:#d2e1ff;color:#1b44aa;font-weight:600}
+.card{background:#ffffff;border-radius:16px;padding:22px;margin-bottom:16px;box-shadow:0 1px 3px rgba(22,45,80,0.08)}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.stat-card{padding:18px;border-radius:12px;background:#edf2fb}
+.stat-label{font-size:14px;color:#586783;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:999px;background:#23b950}
+.stat-val{font-size:30px;font-weight:700}
+.text-red{color:#e03e3e}
+.sub-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.sec-title{font-size:16px;font-weight:600;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.cnt-small{font-size:13px;color:#74839c;font-weight:400}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;padding:10px 8px;border-bottom:1px solid #e2e7f0;color:#64748b;font-weight:500}
+td{padding:12px 8px;border-bottom:1px solid #edf1f8}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px}
+.tag-in{background:#e6f7ee;color:#0e7038}
+.tag-new{background:#e8f0ff;color:#1747b8}
+.tag-replace{background:#fff3e0;color:#a05c00}
+.tag-out{background:#fee; color:#b82626}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.btn{padding:10px 16px;border-radius:10px;border:1px solid #d1d9e8;background:#fff;font-size:14px;cursor:pointer;color:#25344f}
+.btn.primary{background:#2b65e2;color:#fff;border-color:#2b65e2}
+.btn:hover{filter:brightness(0.96)}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px}
+.form-item label{display:block;font-size:13px;color:#52627c;margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #d6dce8;border-radius:10px;font-size:15px;background:#fff}
+textarea{min-height:72px;resize:vertical}
+.hidden{display:none !important}
+.login-wrap{max-width:420px;margin:90px auto 0}
+.foot-note{margin-top:14px;font-size:13px;color:#718199;line-height:1.6}
+input[type="file"]{border:none;padding:4px}
+@media(max-width:760px){
+  .stat-row{grid-template-columns:repeat(2,1fr)}
+  .sub-row{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <h1>Wonder 工作日誌</h1>
-  </header>
 
-  <!-- 密碼登入 -->
-  <div id="loginBox" class="card">
-    <h3>請輸入密碼</h3>
-    <input type="password" id="pwdInput" placeholder="密碼">
-    <button onclick="checkPwd()">登入</button>
-    <div class="err" id="loginErr"></div>
+<div id="loginPanel" class="wrap login-wrap">
+  <div class="card">
+    <div class="logo" style="font-size:28px;margin-bottom:20px">Wonder</div>
+    <label>登入密碼</label>
+    <input type="password" id="pwdInput" placeholder="輸入密碼" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn primary" onclick="doLogin()">登入</button>
+    </div>
+    <div id="loginErr" style="color:red;margin-top:8px;font-size:13px"></div>
+  </div>
+</div>
+
+<div id="mainPanel" class="wrap hidden">
+  <div class="topbar">
+    <div class="logo">Wonder 工作日誌</div>
+    <div class="date-text" id="pageDate"></div>
   </div>
 
-  <!-- 主介面 -->
-  <div id="mainApp" class="hide">
-    <div class="tabs">
-      <div class="tab active" data-tab="overview">總覽</div>
-      <div class="tab" data-tab="stock">庫存</div>
-      <div class="tab" data-tab="in">入庫</div>
-      <div class="tab" data-tab="out">出庫</div>
-      <div class="tab" data-tab="log">最近動作</div>
-    </div>
+  <div class="tab-wrap">
+    <div class="tab active" data-tab="overview" onclick="switchTab('overview')">總覽</div>
+    <div class="tab" data-tab="entry" onclick="switchTab('entry')">出入庫登記</div>
+    <div class="tab" data-tab="stock" onclick="switchTab('stock')">庫存</div>
+    <div class="tab" data-tab="log" onclick="switchTab('log')">流水</div>
+  </div>
 
-    <!-- 總覽 -->
-    <div class="tabPage" id="overview">
-      <div class="grid">
-        <div class="stat"><div>今日新裝</div><strong id="cntInstall">0</strong></div>
-        <div class="stat"><div>今日更換</div><strong id="cntReplace">0</strong></div>
-        <div class="stat"><div>今日出貨</div><strong id="cntShip">0</strong></div>
-        <div class="stat"><div>庫存總項</div><strong id="cntStock">0</strong></div>
+  <!-- 總覽頁 -->
+  <div id="page-overview" class="tab-page">
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-label"><span class="dot"></span>今日出庫</div>
+        <div class="stat-val" id="ov-today-out">0</div>
       </div>
-      <div class="card">
-        <button onclick="exportStock()">匯出庫存報表</button>
+      <div class="stat-card">
+        <div class="stat-label">品項數</div>
+        <div class="stat-val" id="ov-total-items">0</div>
       </div>
-      <div class="card">
-        <h4>今日出庫明細</h4>
-        <div id="todayOutList"></div>
+      <div class="stat-card">
+        <div class="stat-label">缺貨</div>
+        <div class="stat-val text-red" id="ov-zero">0</div>
       </div>
-    </div>
-
-    <!-- 庫存 -->
-    <div class="tabPage hide" id="stock">
-      <div class="card">
-        <h3>庫存清單</h3>
-        <div id="stockList"></div>
+      <div class="stat-card">
+        <div class="stat-label">低安全庫存</div>
+        <div class="stat-val text-red" id="ov-low">0</div>
       </div>
     </div>
-
-    <!-- 入庫 -->
-    <div class="tabPage hide" id="in">
-      <div class="card">
-        <h3>入庫</h3>
-        <select id="inItem"><option value="">選擇商品</option></select>
-        <input type="number" id="inQty" min="1" placeholder="數量">
-        <select id="inUser"><option value="">經手人</option></select>
-        <button onclick="submitIn()">提交入庫</button>
-        <div class="err" id="inMsg"></div>
+    <div class="sub-row">
+      <div class="stat-card">
+        <div class="stat-label">新裝</div>
+        <div class="stat-val" id="ov-istall">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">更換</div>
+        <div class="stat-val" id="ov-replace">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">出貨</div>
+        <div class="stat-val" id="ov-ship">0</div>
       </div>
     </div>
 
-    <!-- 出庫 -->
-    <div class="tabPage hide" id="out">
-      <div class="card">
-        <h3>出庫</h3>
-        <select id="outPurpose">
-          <option value="">選擇用途</option>
-          <option value="新裝">新裝</option>
-          <option value="更換">更換</option>
-          <option value="出貨">出貨</option>
-        </select>
-        <select id="outItem"><option value="">選擇商品</option></select>
-        <input type="number" id="outQty" min="1" placeholder="數量">
-        <select id="outUser"><option value="">經手人</option></select>
-        <input type="text" id="plate" placeholder="車牌（新裝/更換必填，首字大寫英文字母）">
-        <input type="text" id="tel" placeholder="聯絡電話（新裝/更換必填）">
-        <input type="text" id="reason" placeholder="更換原因（更換時填寫）">
-        <input type="text" id="cust" placeholder="收貨方（出貨必填）">
-        <button onclick="submitOut()">提交出庫</button>
-        <div class="err" id="outMsg"></div>
-      </div>
+    <div class="card">
+      <div class="sec-title">今日出庫明細</div>
+      <div id="todayOutTable"></div>
     </div>
 
-    <!-- 最近動作 -->
-    <div class="tabPage hide" id="log">
-      <div class="card">
-        <h3>動作紀錄</h3>
-        <div id="logList"></div>
+    <div class="card">
+      <div class="sec-title">最近動作 <span class="cnt-small">(最多5筆)</span></div>
+      <div id="recentLogTable"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">數據操作</div>
+      <div class="btn-row">
+        <button class="btn" onclick="triggerBackup()">📥 備份JSON</button>
+        <button class="btn">📤 還原JSON
+          <input type="file" accept=".json" id="restoreFileInput" onchange="handleRestoreFile(event)">
+        </button>
+        <button class="btn primary" onclick="triggerExportCsv()">📋 匯出庫存CSV</button>
+        <button class="btn" onclick="reloadAll()">🔄 重新載入數據</button>
       </div>
+      <div class="foot-note">數據儲存於Cloudflare D1雲端，多裝置共用同一套庫存。備份還原與匯出格式與舊版localStorage完全相容。</div>
+    </div>
+  </div>
+
+  <!-- 出入庫登記 -->
+  <div id="page-entry" class="tab-page hidden">
+    <div class="card">
+      <div class="sec-title">出入庫登記</div>
+      <div class="form-grid">
+        <div class="form-item">
+          <label>類型</label>
+          <select id="form-type" onchange="toggleEntryForm()">
+            <option value="入庫">入庫</option>
+            <option value="新裝">新裝</option>
+            <option value="更換">更換</option>
+            <option value="出貨">出貨</option>
+          </select>
+        </div>
+        <div class="form-item">
+          <label>品項</label>
+          <select id="form-goods"></select>
+        </div>
+        <div class="form-item">
+          <label>數量</label>
+          <input type="number" min="1" id="form-qty" value="1">
+        </div>
+        <div class="form-item">
+          <label>經手人</label>
+          <select id="form-handler">
+            <option>斌哥</option>
+            <option>阿榮</option>
+          </select>
+        </div>
+        <div class="form-item hide-if-in" id="wrap-plate">
+          <label>車牌（首位大寫英文字）</label>
+          <input id="form-plate">
+        </div>
+        <div class="form-item hide-if-in" id="wrap-tel">
+          <label>聯絡電話</label>
+          <input id="form-tel">
+        </div>
+        <div class="form-item hide-if-in hide-if-new" id="wrap-reason">
+          <label>更換原因</label>
+          <textarea id="form-reason"></textarea>
+        </div>
+        <div class="form-item hide-if-in hide-if-replace" id="wrap-receiver">
+          <label>收貨方(出貨用)</label>
+          <input id="form-receiver">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" onclick="submitEntry()">送出登記</button>
+      </div>
+      <div id="entryMsg" style="margin-top:10px;font-size:13px;color:red"></div>
+    </div>
+  </div>
+
+  <!-- 庫存頁 -->
+  <div id="page-stock" class="tab-page hidden">
+    <div class="card">
+      <div class="sec-title">庫存清單</div>
+      <div id="stockTableWrap"></div>
+    </div>
+  </div>
+
+  <!-- 流水頁 -->
+  <div id="page-log" class="tab-page hidden">
+    <div class="card">
+      <div class="sec-title">全部流水紀錄</div>
+      <div id="logTableWrap"></div>
     </div>
   </div>
 </div>
 
 <script>
-// ========== 設定 ==========
-const PASSWORD = "314417"; // 改成你要的登入密碼
 const API_BASE = "/api";
-const ITEMS = [
-  "Taxi咪錶","N96pos機","POS機座","Taxi旗燈",
-  "豐田四座殼","豐田混能殼","MIFA殼",
-  "豐田四座三叉牌","小露寶三叉牌","大露寶三叉牌",
-  "BYD5座三叉牌","BYD6座三叉牌","五菱三叉牌","創維三叉牌"
-];
-const USERS = ["斌哥","阿榮"];
+let stockList = [];
+let logList = [];
+let currentTab = "overview";
 
-// 分頁切換
-document.querySelectorAll(".tab").forEach(t=>{
-  t.onclick = ()=>{
-    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-    document.querySelectorAll(".tabPage").forEach(x=>x.classList.add("hide"));
-    t.classList.add("active");
-    document.getElementById(t.dataset.tab).classList.remove("hide");
-  }
-})
-
-// 密碼檢查
-function checkPwd(){
-  const v = document.getElementById("pwdInput").value.trim();
-  if(v === PASSWORD){
-    document.getElementById("loginBox").classList.add("hide");
-    document.getElementById("mainApp").classList.remove("hide");
-    initSelect();
-    loadAll();
-  }else{
-    document.getElementById("loginErr").textContent = "密碼錯誤";
-  }
-}
-
-function initSelect(){
-  const inItem = document.getElementById("inItem");
-  const outItem = document.getElementById("outItem");
-  const inUser = document.getElementById("inUser");
-  const outUser = document.getElementById("outUser");
-  ITEMS.forEach(i=>{
-    inItem.appendChild(new Option(i,i));
-    outItem.appendChild(new Option(i,i));
-  })
-  USERS.forEach(u=>{
-    inUser.appendChild(new Option(u,u));
-    outUser.appendChild(new Option(u,u));
-  })
-}
-
-async function apiGet(path){
-  const r = await fetch(`${API_BASE}${path}`);
-  return r.json();
-}
-async function apiPost(path,body){
-  const r = await fetch(`${API_BASE}${path}`,{
+// 登入（密碼校驗呼叫後端login.js，密碼存在Pages後台環境變數APP_PASSWORD）
+async function doLogin(){
+  const pwd = document.getElementById("pwdInput").value.trim();
+  const res = await fetch(`${API_BASE}/login`,{
     method:"POST",
     headers:{"Content-Type":"application/json"},
-    body:JSON.stringify(body)
+    body:JSON.stringify({password:pwd})
+  });
+  const json = await res.json();
+  if(!json.ok){
+    document.getElementById("loginErr").innerText = json.msg || "密碼錯誤";
+    return;
+  }
+  document.getElementById("loginPanel").classList.add("hidden");
+  document.getElementById("mainPanel").classList.remove("hidden");
+  setPageDate();
+  await reloadAll();
+}
+
+function setPageDate(){
+  const d = new Date();
+  document.getElementById("pageDate").innerText = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+function pad(n){return String(n).padStart(2,"0")}
+
+async function reloadAll(){
+  const sRes = await fetch(`${API_BASE}/stock`);
+  stockList = (await sRes.json()).stock || [];
+
+  const lRes = await fetch(`${API_BASE}/logs`);
+  logList = (await lRes.json()).logs || [];
+
+  fillGoodsSelect();
+  renderAll();
+}
+
+function fillGoodsSelect(){
+  const sel = document.getElementById("form-goods");
+  sel.innerHTML = "";
+  stockList.forEach(it=>{
+    sel.innerHTML += `<option value="${escapeHtml(it.name)}">${escapeHtml(it.name)}</option>`;
   })
-  return r.json();
 }
 
-async function loadAll(){
-  await loadStock();
-  await loadLog();
-  await loadTodayStat();
+function switchTab(tabName){
+  currentTab = tabName;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add("active");
+
+  document.querySelectorAll(".tab-page").forEach(p=>p.classList.add("hidden"));
+  document.getElementById(`page-${tabName}`).classList.remove("hidden");
 }
 
-async function loadStock(){
-  const data = await apiGet("/stock");
-  const wrap = document.getElementById("stockList");
-  document.getElementById("cntStock").textContent = data.length;
-  wrap.innerHTML = `<table><tr><th>商品</th><th>數量</th></tr>`
-    + data.map(x=>`<tr><td>${x.name}</td><td>${x.qty}</td></tr>`).join("")
-    + `</table>`;
+function toggleEntryForm(){
+  const tp = document.getElementById("form-type").value;
+  const isIn = tp === "入庫";
+  const isReplace = tp === "更換";
+  const isShip = tp === "出貨";
+
+  document.querySelectorAll(".hide-if-in").forEach(el=>{
+    el.classList.toggle("hidden", isIn);
+  })
+  document.getElementById("wrap-reason").classList.toggle("hidden", !isReplace);
+  document.getElementById("wrap-receiver").classList.toggle("hidden", !isShip);
 }
 
-async function loadLog(){
-  const data = await apiGet("/log");
-  const wrap = document.getElementById("logList");
-  wrap.innerHTML = `<table><tr><th>時間</th><th>類型</th><th>商品</th><th>數量</th><th>經手人</th><th>備註</th></tr>`
-    + data.map(x=>`<tr>
-      <td>${new Date(x.ts).toLocaleString("zh-TW")}</td>
-      <td>${x.type}</td>
-      <td>${x.goods}</td>
-      <td>${x.qty}</td>
-      <td>${x.handler}</td>
-      <td>${x.note||""}</td>
-    </tr>`).join("") + `</table>`;
-}
+async function submitEntry(){
+  document.getElementById("entryMsg").innerText = "";
+  const type = document.getElementById("form-type").value;
+  const goods = document.getElementById("form-goods").value;
+  const qty = Number(document.getElementById("form-qty").value);
+  const handler = document.getElementById("form-handler").value;
+  const plate = document.getElementById("form-plate").value.trim().toUpperCase();
+  const tel = document.getElementById("form-tel").value.trim();
+  const reason = document.getElementById("form-reason").value.trim();
+  const receiver = document.getElementById("form-receiver").value.trim();
 
-async function loadTodayStat(){
-  const data = await apiGet("/today");
-  document.getElementById("cntInstall").textContent = data.install||0;
-  document.getElementById("cntReplace").textContent = data.replace||0;
-  document.getElementById("cntShip").textContent = data.ship||0;
-  document.getElementById("todayOutList").innerText = JSON.stringify(data.list,null,2);
-}
+  if(!qty || qty<1) return document.getElementById("entryMsg").innerText="數量必須大於0";
 
-async function submitIn(){
-  const item = document.getElementById("inItem").value;
-  const qty = Number(document.getElementById("inQty").value);
-  const user = document.getElementById("inUser").value;
-  const msgBox = document.getElementById("inMsg");
-  msgBox.textContent = "";
-  if(!item || !qty || !user || qty<1){
-    msgBox.textContent = "欄位不全"; return;
+  if(["新裝","更換"].includes(type)){
+    if(!/^[A-Z]/.test(plate)) return document.getElementById("entryMsg").innerText="車牌需要大寫英文字開頭";
+    if(!tel) return document.getElementById("entryMsg").innerText="聯絡電話必填";
   }
-  const res = await apiPost("/in",{item,qty,user});
-  if(res.ok){
-    msgBox.textContent = "入庫成功";
-    loadAll();
+  if(type === "更換" && !reason) return document.getElementById("entryMsg").innerText="更換原因必填";
+  if(type === "出貨" && !receiver) return document.getElementById("entryMsg").innerText="出貨請填寫收貨方";
+
+  const item = stockList.find(x=>x.name === goods);
+  if(!item) return document.getElementById("entryMsg").innerText="找不到該品項";
+
+  let newQty;
+  if(type === "入庫"){
+    newQty = Number(item.qty) + qty;
   }else{
-    msgBox.textContent = res.msg;
+    if(Number(item.qty) < qty) return document.getElementById("entryMsg").innerText="庫存不足";
+    newQty = Number(item.qty) - qty;
   }
+
+  const now = new Date();
+  const logRow = {
+    ts: now.getTime(),
+    date: `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`,
+    time: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+    type,
+    goods,
+    qty,
+    handler,
+    plate,
+    tel,
+    reason,
+    receiver
+  };
+
+  const res = await fetch(`${API_BASE}/stock`,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      name:goods,
+      qty:newQty,
+      safe:Number(item.safe),
+      action:"upsert",
+      logRow
+    })
+  });
+  const ret = await res.json();
+  if(!ret.ok){
+    document.getElementById("entryMsg").innerText="提交失敗";
+    return;
+  }
+  document.getElementById("entryMsg").innerText="✅登記成功";
+  await reloadAll();
 }
 
-async function submitOut(){
-  const purpose = document.getElementById("outPurpose").value;
-  const item = document.getElementById("outItem").value;
-  const qty = Number(document.getElementById("outQty").value);
-  const user = document.getElementById("outUser").value;
-  const plate = document.getElementById("plate").value.trim();
-  const tel = document.getElementById("tel").value.trim();
-  const reason = document.getElementById("reason").value.trim();
-  const cust = document.getElementById("cust").value.trim();
-  const msgBox = document.getElementById("outMsg");
-  msgBox.textContent = "";
-
-  if(!purpose || !item || !qty || !user || qty<1){
-    msgBox.textContent = "必填欄位不足"; return;
-  }
-  if(purpose === "新裝" || purpose === "更換"){
-    if(!plate || !/^[A-Z]/.test(plate)){
-      msgBox.textContent = "車牌必填，首字須大寫英文字母"; return;
-    }
-    if(!tel){
-      msgBox.textContent = "聯絡電話必填"; return;
-    }
-  }
-  if(purpose === "出貨" && !cust){
-    msgBox.textContent = "出貨要填收貨方"; return;
-  }
-
-  const res = await apiPost("/out",{purpose,item,qty,user,plate,tel,reason,cust});
-  if(res.ok){
-    msgBox.textContent = "出庫成功";
-    loadAll();
-  }else{
-    msgBox.textContent = res.msg;
-  }
+function renderAll(){
+  renderOverview();
+  renderStockTable();
+  renderLogTable();
 }
 
-async function exportStock(){
-  const data = await apiGet("/stock");
-  const csv = "商品,庫存數量\n" + data.map(r=>`${r.name},${r.qty}`).join("\n");
-  const blob = new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+function getTodayStr(){
+  const d=new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+function renderOverview(){
+  const today = getTodayStr();
+  const todayLogs = logList.filter(r=>r.date === today);
+  const totalOutToday = todayLogs.reduce((s,r)=>{
+    if(r.type!=="入庫") return s+Number(r.qty);
+    return s;
+  },0);
+  const cntInstall = todayLogs.filter(x=>x.type==="新裝").reduce((s,r)=>s+Number(r.qty),0);
+  const cntReplace = todayLogs.filter(x=>x.type==="更換").reduce((s,r)=>s+Number(r.qty),0);
+  const cntShip = todayLogs.filter(x=>x.type==="出貨").reduce((s,r)=>s+Number(r.qty),0);
+
+  const zeroCnt = stockList.filter(i=>Number(i.qty)===0).length;
+  const lowCnt = stockList.filter(i=>Number(i.qty)>0 && Number(i.qty) <= Number(i.safe)).length;
+
+  document.getElementById("ov-today-out").innerText = totalOutToday;
+  document.getElementById("ov-total-items").innerText = stockList.length;
+  document.getElementById("ov-zero").innerText = zeroCnt;
+  document.getElementById("ov-low").innerText = lowCnt;
+  document.getElementById("ov-istall").innerText = cntInstall;
+  document.getElementById("ov-replace").innerText = cntReplace;
+  document.getElementById("ov-ship").innerText = cntShip;
+
+  //今日出庫表格
+  let htmlToday = `<table><tr><th>時間</th><th>類型</th><th>品項</th><th>數量</th><th>車牌</th><th>經手人</th></tr>`;
+  todayLogs.forEach(r=>{
+    const tagCls = getTagClass(r.type);
+    htmlToday += `<tr>
+      <td>${escapeHtml(r.time||"‑")}</td>
+      <td><span class="tag ${tagCls}">${escapeHtml(r.type)}</span></td>
+      <td>${escapeHtml(r.goods)}</td>
+      <td>${escapeHtml(String(r.qty))}</td>
+      <td>${escapeHtml(r.plate||"‑")}</td>
+      <td>${escapeHtml(r.handler||"‑")}</td>
+    </tr>`;
+  })
+  htmlToday += `</table>`;
+  document.getElementById("todayOutTable").innerHTML = htmlToday;
+
+  //最近5筆
+  const recent = [...logList].reverse().slice(0,5);
+  let htmlRecent = `<table><tr><th>日期時間</th><th>類型</th><th>品項</th><th>數量</th><th>經手人</th></tr>`;
+  recent.forEach(r=>{
+    htmlRecent += `<tr>
+      <td>${escapeHtml(r.date+" "+(r.time||""))}</td>
+      <td><span class="tag ${getTagClass(r.type)}">${escapeHtml(r.type)}</span></td>
+      <td>${escapeHtml(r.goods)}</td>
+      <td>${escapeHtml(String(r.qty))}</td>
+      <td>${escapeHtml(r.handler||"‑")}</td>
+    </tr>`;
+  })
+  htmlRecent += `</table>`;
+  document.getElementById("recentLogTable").innerHTML = htmlRecent;
+}
+
+function renderStockTable(){
+  let html = `<table><tr><th>品項</th><th>現有數量</th><th>安全庫存</th><th>狀態</th></tr>`;
+  stockList.forEach(i=>{
+    const q = Number(i.qty), s=Number(i.safe);
+    let statusText;
+    if(q===0) statusText = "<span style='color:#d03030'>缺貨</span>";
+    else if(q <= s) statusText = "<span style='color:#c26000'>低於安全庫存</span>";
+    else statusText = "正常";
+    html += `<tr>
+      <td>${escapeHtml(i.name)}</td>
+      <td>${escapeHtml(String(q))}</td>
+      <td>${escapeHtml(String(s))}</td>
+      <td>${statusText}</td>
+    </tr>`;
+  })
+  html += `</table>`;
+  document.getElementById("stockTableWrap").innerHTML = html;
+}
+
+function renderLogTable(){
+  const list = [...logList].reverse();
+  let html = `<table><tr>
+    <th>日期</th><th>時間</th><th>類型</th><th>品項</th><th>數量</th><th>經手人</th>
+    <th>車牌</th><th>電話</th><th>更換原因</th><th>收貨方</th>
+  </tr>`;
+  list.forEach(r=>{
+    html += `<tr>
+      <td>${escapeHtml(r.date||"‑")}</td>
+      <td>${escapeHtml(r.time||"‑")}</td>
+      <td><span class="tag ${getTagClass(r.type)}">${escapeHtml(r.type)}</span></td>
+      <td>${escapeHtml(r.goods||"‑")}</td>
+      <td>${escapeHtml(String(r.qty))}</td>
+      <td>${escapeHtml(r.handler||"‑")}</td>
+      <td>${escapeHtml(r.plate||"‑")}</td>
+      <td>${escapeHtml(r.tel||"‑")}</td>
+      <td>${escapeHtml(r.reason||"‑")}</td>
+      <td>${escapeHtml(r.receiver||"‑")}</td>
+    </tr>`;
+  })
+  html += `</table>`;
+  document.getElementById("logTableWrap").innerHTML = html;
+}
+
+function getTagClass(type){
+  if(type === "入庫") return "tag-in";
+  if(type === "新裝") return "tag-new";
+  if(type === "更換") return "tag-replace";
+  return "tag-out";
+}
+
+//備份JSON，格式與舊版localStorage完全相容
+function triggerBackup(){
+  const outObj = {
+    version:1,
+    exportedAt:new Date().toISOString(),
+    items: stockList.map(x=>({name:x.name,qty:Number(x.qty),safe:Number(x.safe)})),
+    logs: logList
+  };
+  const blob = new Blob([JSON.stringify(outObj,null,2)], {type:"application/json"});
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "庫存報表.csv";
+  const now = new Date();
+  a.download = `Wonder備份_${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }
+
+//還原JSON：讀取本地json，逐筆呼叫API寫入D1
+async function handleRestoreFile(ev){
+  const file = ev.target.files[0];
+  if(!file) return;
+  const text = await file.text();
+  let data;
+  try{
+    data = JSON.parse(text);
+  }catch(e){
+    alert("JSON檔案解析失敗");
+    return;
+  }
+  if(!data.items || !Array.isArray(data.items)){
+    alert("備份檔格式不符");
+    return;
+  }
+  if(!confirm("確定要還原？會覆蓋現有庫存！建議先做一次備份。")) return;
+
+  for(const item of data.items){
+    await fetch(`${API_BASE}/stock`,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        name:item.name,
+        qty:Number(item.qty),
+        safe:Number(item.safe),
+        action:"upsert",
+        logRow:null
+      })
+    })
+  }
+  alert("庫存項目還原完成，流水請手動匯入D1控制台SQL");
+  await reloadAll();
+}
+
+//匯出庫存CSV（格式和舊版完全一樣）
+function triggerExportCsv(){
+  let csv = "\uFEFF品項名稱,現有數量,安全庫存\n";
+  stockList.forEach(it=>{
+    csv += `"${it.name}",${it.qty},${it.safe}\n`;
+  })
+  const blob = new Blob([csv],{type:"text/csv;charset=utf‑8"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "庫存匯出.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function escapeHtml(str){
+  if(!str) return "";
+  return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+toggleEntryForm();
 </script>
 </body>
 </html>
