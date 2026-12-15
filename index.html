@@ -77,7 +77,6 @@ input[type="file"]{border:none;padding:4px}
     <div class="tab" data-tab="log" onclick="switchTab('log')">流水</div>
   </div>
 
-  <!-- 總覽頁 -->
   <div id="page-overview" class="tab-page">
     <div class="stat-row">
       <div class="stat-card">
@@ -136,7 +135,6 @@ input[type="file"]{border:none;padding:4px}
     </div>
   </div>
 
-  <!-- 出入庫登記 -->
   <div id="page-entry" class="tab-page hidden">
     <div class="card">
       <div class="sec-title">出入庫登記</div>
@@ -189,7 +187,6 @@ input[type="file"]{border:none;padding:4px}
     </div>
   </div>
 
-  <!-- 庫存頁 -->
   <div id="page-stock" class="tab-page hidden">
     <div class="card">
       <div class="sec-title">庫存清單</div>
@@ -197,7 +194,6 @@ input[type="file"]{border:none;padding:4px}
     </div>
   </div>
 
-  <!-- 流水頁 -->
   <div id="page-log" class="tab-page hidden">
     <div class="card">
       <div class="sec-title">全部流水紀錄</div>
@@ -212,23 +208,22 @@ let stockList = [];
 let logList = [];
 let currentTab = "overview";
 
-// 登入（密碼校驗呼叫後端login.js，密碼存在Pages後台環境變數APP_PASSWORD）
 async function doLogin(){
   const pwd = document.getElementById("pwdInput").value.trim();
   const res = await fetch(`${API_BASE}/login`,{
     method:"POST",
     headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({password:pwd})
+    body:JSON.stringify({密碼:pwd})
   });
   const json = await res.json();
-  if(!json.ok){
-    document.getElementById("loginErr").innerText = json.msg || "密碼錯誤";
-    return;
+  if(json.好的){
+    document.getElementById("loginPanel").classList.add("hidden");
+    document.getElementById("mainPanel").classList.remove("hidden");
+    setPageDate();
+    await reloadAll();
+  }else{
+    document.getElementById("loginErr").innerText = json.消息 || "登入失敗";
   }
-  document.getElementById("loginPanel").classList.add("hidden");
-  document.getElementById("mainPanel").classList.remove("hidden");
-  setPageDate();
-  await reloadAll();
 }
 
 function setPageDate(){
@@ -260,7 +255,6 @@ function switchTab(tabName){
   currentTab = tabName;
   document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
   document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add("active");
-
   document.querySelectorAll(".tab-page").forEach(p=>p.classList.add("hidden"));
   document.getElementById(`page-${tabName}`).classList.remove("hidden");
 }
@@ -270,10 +264,7 @@ function toggleEntryForm(){
   const isIn = tp === "入庫";
   const isReplace = tp === "更換";
   const isShip = tp === "出貨";
-
-  document.querySelectorAll(".hide-if-in").forEach(el=>{
-    el.classList.toggle("hidden", isIn);
-  })
+  document.querySelectorAll(".hide-if-in").forEach(el=>el.classList.toggle("hidden", isIn));
   document.getElementById("wrap-reason").classList.toggle("hidden", !isReplace);
   document.getElementById("wrap-receiver").classList.toggle("hidden", !isShip);
 }
@@ -290,7 +281,6 @@ async function submitEntry(){
   const receiver = document.getElementById("form-receiver").value.trim();
 
   if(!qty || qty<1) return document.getElementById("entryMsg").innerText="數量必須大於0";
-
   if(["新裝","更換"].includes(type)){
     if(!/^[A-Z]/.test(plate)) return document.getElementById("entryMsg").innerText="車牌需要大寫英文字開頭";
     if(!tel) return document.getElementById("entryMsg").innerText="聯絡電話必填";
@@ -377,7 +367,6 @@ function renderOverview(){
   document.getElementById("ov-replace").innerText = cntReplace;
   document.getElementById("ov-ship").innerText = cntShip;
 
-  //今日出庫表格
   let htmlToday = `<table><tr><th>時間</th><th>類型</th><th>品項</th><th>數量</th><th>車牌</th><th>經手人</th></tr>`;
   todayLogs.forEach(r=>{
     const tagCls = getTagClass(r.type);
@@ -393,7 +382,6 @@ function renderOverview(){
   htmlToday += `</table>`;
   document.getElementById("todayOutTable").innerHTML = htmlToday;
 
-  //最近5筆
   const recent = [...logList].reverse().slice(0,5);
   let htmlRecent = `<table><tr><th>日期時間</th><th>類型</th><th>品項</th><th>數量</th><th>經手人</th></tr>`;
   recent.forEach(r=>{
@@ -459,7 +447,6 @@ function getTagClass(type){
   return "tag-out";
 }
 
-//備份JSON，格式與舊版localStorage完全相容
 function triggerBackup(){
   const outObj = {
     version:1,
@@ -477,7 +464,6 @@ function triggerBackup(){
   URL.revokeObjectURL(url);
 }
 
-//還原JSON：讀取本地json，逐筆呼叫API寫入D1
 async function handleRestoreFile(ev){
   const file = ev.target.files[0];
   if(!file) return;
@@ -494,7 +480,6 @@ async function handleRestoreFile(ev){
     return;
   }
   if(!confirm("確定要還原？會覆蓋現有庫存！建議先做一次備份。")) return;
-
   for(const item of data.items){
     await fetch(`${API_BASE}/stock`,{
       method:"POST",
@@ -512,7 +497,6 @@ async function handleRestoreFile(ev){
   await reloadAll();
 }
 
-//匯出庫存CSV（格式和舊版完全一樣）
 function triggerExportCsv(){
   let csv = "\uFEFF品項名稱,現有數量,安全庫存\n";
   stockList.forEach(it=>{
