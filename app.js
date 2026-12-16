@@ -1,3 +1,5 @@
+const WORKER_URL = "https://這裡替換成你的-worker.workers.dev";
+
 const loginBox = document.getElementById('loginBox');
 const mainApp = document.getElementById('mainApp');
 const pwdInput = document.getElementById('pwdInput');
@@ -8,7 +10,7 @@ loginBtn.onclick = async () => {
   loginMsg.textContent = '';
   const pwd = pwdInput.value.trim();
   try {
-    const res = await fetch('/api/login', {
+    const res = await fetch(`${WORKER_URL}/api/login`, {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
       body: JSON.stringify({password: pwd})
