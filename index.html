@@ -2,111 +2,1632 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Wonder 工作日誌</title>
-<link rel="stylesheet" href="style.css">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Wonder 庫存管理</title>
+<style>
+  :root{
+    --brand:#2563eb; --brand-dark:#1d4ed8; --brand-soft:#eff4ff;
+    --ink:#111827; --ink-2:#374151; --muted:#6b7280; --line:#e5e7eb;
+    --bg:#f4f6fb; --card:#ffffff;
+    --ok-bg:#e7f7ef; --ok-fg:#067647;
+    --warn-bg:#fef4e2; --warn-fg:#b45309;
+    --bad-bg:#fdeaea; --bad-fg:#c0271a;
+    --in:#2563eb; --out:#ea580c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;
+    padding-bottom:40px;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:0 16px}
+
+  /* ===== 頂部 ===== */
+  .topbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .topbar-inner{max-width:1060px;margin:0 auto;padding:12px 16px 0}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .brand .logo-img{height:30px;width:auto;display:block}
+  .brand .name{font-size:18px;font-weight:700;letter-spacing:.3px}
+  .brand .date{margin-left:auto;font-size:12px;color:var(--muted)}
+  nav.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{
+    flex:0 0 auto;border:0;background:transparent;color:var(--muted);
+    padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;
+    font-family:inherit;transition:.15s;
+  }
+  nav.tabs button:hover{background:#f1f4f9;color:var(--ink-2)}
+  nav.tabs button.active{background:var(--brand-soft);color:var(--brand-dark)}
+
+  /* ===== 區塊 ===== */
+  section.view{display:none;padding-top:18px}
+  section.view.active{display:block}
+  .card{background:var(--card);border:1px solid #eef0f4;border-radius:14px;padding:18px;
+    box-shadow:0 1px 2px rgba(16,24,40,.04);margin-bottom:16px}
+  .card-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .card-head h2{font-size:15px;font-weight:700;margin:0}
+  .card-head .sub{font-size:12px;color:var(--muted)}
+  .card-head .right{margin-left:auto;display:flex;gap:8px}
+  [data-collapsible] .card-head{cursor:pointer;user-select:none}
+  [data-collapsible] .card-head h2::after{content:' ▸';color:var(--muted);font-size:13px}
+  [data-collapsible].collapsed .card-head h2::after{content:' ▾'}
+  [data-collapsible].collapsed .card-body{display:none}
+  [data-collapsible] .card-body{display:block}
+  .hint{font-size:12.5px;color:var(--muted);line-height:1.6}
+
+  /* ===== 統計 ===== */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin-bottom:16px}
+  .stat{background:var(--card);border:1px solid #eef0f4;border-radius:14px;padding:14px 16px}
+  .stat .k{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+  .stat .v{font-size:22px;font-weight:700;letter-spacing:.3px;display:block}
+  .stat .v small{font-size:12px;font-weight:600;color:var(--muted);margin-left:3px}
+  .stat.alert .v{color:var(--bad-fg)}
+  .stat.warn .v{color:var(--warn-fg)}
+  .live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#16a34a;margin-left:6px;animation:blink 1.4s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+  /* ===== 表格 ===== */
+  .table-wrap{overflow-x:auto;margin:0 -4px}
+  table{border-collapse:collapse;width:100%;min-width:700px;font-size:13.5px}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid #f1f3f7;white-space:nowrap}
+  th{font-size:12px;font-weight:600;color:var(--muted);background:#fafbfd;position:sticky;top:0}
+  th:first-child,td:first-child{padding-left:12px}
+  tbody tr:hover{background:#fbfcfe}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  td.center{text-align:center}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--muted)}
+  .pname{font-weight:600;color:var(--ink)}
+
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.7}
+  .badge.ok{background:var(--ok-bg);color:var(--ok-fg)}
+  .badge.warn{background:var(--warn-bg);color:var(--warn-fg)}
+  .badge.bad{background:var(--bad-bg);color:var(--bad-fg)}
+  .badge.in{background:#e8efff;color:#1d4ed8}
+  .badge.out{background:#e7f6ec;color:#15803d}
+  .badge.new{background:#e8efff;color:#1d4ed8}
+  .badge.swap{background:#fef3e2;color:#b45309}
+
+  /* ===== 表單 ===== */
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  [hidden]{display:none !important}
+  .field label{font-size:12.5px;color:var(--ink-2);font-weight:600}
+  .field input,.field select,.field textarea{
+    font-family:inherit;font-size:14.5px;color:var(--ink);background:#fff;
+    border:1px solid #dfe3ea;border-radius:10px;padding:9px 11px;outline:none;width:100%;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+  .field .unit-tip{font-size:11.5px;color:var(--muted)}
+
+  .seg{display:inline-flex;background:#f1f3f8;border-radius:11px;padding:3px;gap:3px}
+  .seg button{border:0;background:transparent;font-family:inherit;font-size:14px;font-weight:600;color:var(--muted);
+    padding:7px 20px;border-radius:9px;cursor:pointer;transition:.15s}
+  .seg button.on[data-type="in"]{background:#fff;color:var(--in);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+  .seg button.on[data-type="out"]{background:#fff;color:var(--out);box-shadow:0 1px 3px rgba(16,24,40,.12)}
+
+  .btn{border:0;font-family:inherit;font-size:14px;font-weight:600;padding:10px 18px;border-radius:10px;cursor:pointer;transition:.15s}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-dark)}
+  .btn.ghost{background:#fff;border:1px solid #dfe3ea;color:var(--ink-2)}
+  .btn.ghost:hover{border-color:#c9cfda;background:#fbfcfe}
+  .btn.danger-soft{background:var(--bad-bg);color:var(--bad-fg)}
+  .btn.tiny{padding:5px 11px;font-size:12.5px;border-radius:8px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:14px}
+  .toolbar .field{min-width:130px}
+  .toolbar .grow{flex:1 1 180px}
+
+  .empty{text-align:center;color:var(--muted);font-size:13.5px;padding:28px 10px}
+  .row-actions{display:flex;gap:6px}
+
+  /* ===== 流水卡 ===== */
+  .movelist{display:flex;flex-direction:column}
+  .move{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid #f1f3f7}
+  .move:last-child{border-bottom:0}
+  .move .dot{width:8px;height:8px;border-radius:50%;margin-top:8px;flex:0 0 auto}
+  .move .dot.in{background:var(--in)} .move .dot.out{background:var(--out)}
+  .move .main{flex:1;min-width:0}
+  .move .l1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .move .l1 .n{font-weight:600;font-size:14px}
+  .move .l2{font-size:12px;color:var(--muted);margin-top:1px}
+  .move .qty{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .move .qty.in{color:var(--in)} .move .qty.out{color:var(--out)}
+
+  /* ===== 多選清單 ===== */
+  .pick-list{border:1px solid #dfe3ea;border-radius:10px;background:#fafbfd;max-height:248px;overflow:auto;margin-top:6px}
+  .pick-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #f1f3f7;cursor:pointer}
+  .pick-row:last-child{border-bottom:0}
+  .pick-row:has(.pick-check:checked){background:#f4f8ff}
+  .pick-row .pick-check{width:16px;height:16px;flex:0 0 auto;accent-color:var(--brand)}
+  .pick-name{flex:1;min-width:0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pick-stock{font-size:12px;color:var(--muted);white-space:nowrap}
+  .pick-row .pick-qty{width:88px;flex:0 0 auto;font-family:inherit;font-size:14px;padding:7px 9px;border:1px solid #dfe3ea;border-radius:8px;outline:none;text-align:right}
+  .pick-row .pick-qty:disabled{background:#f1f3f7;color:#9ca3af}
+  .pick-empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
+
+  /* ===== 彈窗 ===== */
+  .overlay{position:fixed;inset:0;background:rgba(17,24,39,.42);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:16px;width:100%;max-width:520px;padding:20px;max-height:88vh;overflow:auto;
+    box-shadow:0 20px 50px rgba(17,24,39,.25)}
+  .modal h3{margin:0 0 4px;font-size:17px}
+  .modal .m-sub{font-size:12.5px;color:var(--muted);margin-bottom:16px}
+  .modal .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+
+  /* ===== toast ===== */
+  #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:90;
+    background:#111827;color:#fff;font-size:13.5px;padding:10px 18px;border-radius:999px;
+    opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  #toast.bad{background:#b91c1c}
+
+  @media (max-width:560px){
+    .brand .date{display:none}
+    .card{padding:15px;border-radius:12px}
+    .stat .v{font-size:19px}
+    .btn{padding:10px 14px}
+  }
+</style>
 </head>
 <body>
-<div id="loginBox" class="login-wrap">
-  <div class="card">
-    <h2>Wonder 工作日誌</h2>
-    <p>登入密碼</p>
-    <input type="password" id="pwdInput" placeholder="輸入密碼">
-    <button id="loginBtn">登入</button>
-    <div id="loginMsg" class="msg"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="name">Wonder 庫存管理</span>
+      <span class="date" id="today-label"></span>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-view="dash" class="active">總覽</button>
+      <button data-view="record">出入庫登記</button>
+      <button data-view="stock">庫存</button>
+      <button data-view="moves">流水</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===== 視圖：總覽 ===== -->
+  <section class="view active" id="view-dash">
+    <div class="stats" id="dash-stats"></div>
+    <div class="stats" id="dash-purpose"></div>
+
+    <div class="card collapsed" id="today-out-card" data-collapsible>
+      <div class="card-head">
+        <h2>今日出庫明細</h2>
+        <span class="sub" id="today-out-sub"></span>
+      </div>
+      <div class="card-body movelist" id="today-out-detail"></div>
+    </div>
+
+    <div class="card collapsed" data-collapsible>
+      <div class="card-head">
+        <h2>需要補貨的品項</h2>
+        <span class="sub">現有庫存不高於安全庫存</span>
+      </div>
+      <div class="card-body" id="dash-alerts"></div>
+    </div>
+
+    <div class="card collapsed" data-collapsible>
+      <div class="card-head">
+        <h2>最近動作</h2>
+        <div class="right">
+          <button class="btn ghost tiny" data-jump="moves">全部流水</button>
+        </div>
+      </div>
+      <div class="card-body movelist" id="dash-moves"></div>
+    </div>
+
+    <div class="card" id="backup-card">
+      <div class="card-head">
+        <h2>資料與備份</h2>
+        <span class="sub" id="app-ver"></span>
+      </div>
+      <div class="card-body">
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <button class="btn primary" id="export-xlsx">匯出 Excel 檔案</button>
+          <button class="btn ghost" id="export-stock">匯出庫存 CSV</button>
+          <button class="btn ghost" id="export-moves">匯出流水 CSV</button>
+          <button class="btn ghost" id="backup">下載備份 JSON</button>
+          <button class="btn ghost" id="restore-btn">還原備份</button>
+          <button class="btn ghost" id="hard-refresh">強制更新到最新版</button>
+          <button class="btn ghost" id="logout">登出</button>
+          <input type="file" id="restore-file" accept=".json,application/json" hidden>
+        </div>
+        <p class="hint" style="margin:12px 0 0">資料儲存在 Cloudflare D1 雲端，手機、電腦共用同一份；仍建議定期「下載備份 JSON」留一份保險。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 視圖：出入庫登記 ===== -->
+  <section class="view" id="view-record">
+    <div class="card">
+      <div class="card-head">
+        <h2>登記一筆</h2>
+        <span class="sub">可一次勾選多個商品，每項各記一筆流水</span>
+      </div>
+
+      <div style="margin-bottom:14px">
+        <div class="seg" id="type-seg">
+          <button type="button" data-type="out" class="on">出庫</button>
+          <button type="button" data-type="in">入庫</button>
+        </div>
+      </div>
+
+      <form id="record-form" class="form-grid" autocomplete="off">
+        <div class="field" style="grid-column:1/-1">
+          <label>商品（可多選）</label>
+          <input id="f-search" type="search" placeholder="搜尋商品名稱…">
+          <div class="pick-list" id="f-pick-list"></div>
+        </div>
+        <div class="field">
+          <label for="f-date">日期</label>
+          <input id="f-date" type="date" required>
+        </div>
+        <div class="field">
+          <label for="f-person">經手人</label>
+          <select id="f-person" required>
+            <option value="阿榮">阿榮</option>
+            <option value="斌哥">斌哥</option>
+          </select>
+        </div>
+        <div class="field" id="purpose-field">
+          <label for="f-purpose">用途</label>
+          <select id="f-purpose" required>
+            <option value="新裝">新裝</option>
+            <option value="更換">更換</option>
+            <option value="出貨">出貨</option>
+          </select>
+        </div>
+        <div class="field" id="plate-field">
+          <label for="f-plate">車牌</label>
+          <input id="f-plate" placeholder="填寫車牌號碼">
+        </div>
+        <div class="field" id="phone-field">
+          <label for="f-phone">聯絡電話</label>
+          <input id="f-phone" type="tel" inputmode="numeric" placeholder="填寫電話號碼">
+        </div>
+        <div class="field" id="receiver-field" hidden>
+          <label for="f-receiver">收貨方</label>
+          <input id="f-receiver" placeholder="填寫收貨方（客戶／車牌等）">
+        </div>
+        <div class="field" id="reason-field" hidden>
+          <label for="f-reason">更換原因</label>
+          <input id="f-reason" placeholder="填寫更換原因（例：故障、損壞、舊機回收）">
+        </div>
+        <div class="field" style="grid-column:1/-1;flex-direction:row;gap:10px;align-items:center;margin-top:4px">
+          <button class="btn primary" type="submit" id="submit-btn">確認出庫</button>
+          <span class="hint" id="submit-hint"></span>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>今天已登記</h2>
+        <span class="sub" id="today-count"></span>
+      </div>
+      <div class="movelist" id="today-moves"></div>
+    </div>
+  </section>
+
+  <!-- ===== 視圖：庫存 ===== -->
+  <section class="view" id="view-stock">
+    <div class="card">
+      <div class="card-head">
+        <h2>庫存清單</h2>
+        <div class="right">
+          <button class="btn primary tiny" id="add-product">+ 新增商品</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="stock-table">
+          <thead>
+            <tr>
+              <th>商品編號</th><th>名稱</th><th>類別</th><th>單位</th>
+              <th class="num">入庫</th><th class="num">出庫</th>
+              <th class="num">現有</th><th class="num">安全</th><th>狀態</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="stock-body"></tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin:12px 0 0">現有庫存由出入庫流水自動計算：現有 = 期初 + 入庫 − 出庫。</p>
+    </div>
+
+  </section>
+
+  <!-- ===== 視圖：流水 ===== -->
+  <section class="view" id="view-moves">
+    <div class="card">
+      <div class="card-head">
+        <h2>出入庫流水</h2>
+        <span class="sub" id="moves-count"></span>
+      </div>
+      <div class="toolbar">
+        <div class="field">
+          <label for="fl-from">起始日</label>
+          <input id="fl-from" type="date">
+        </div>
+        <div class="field">
+          <label for="fl-to">結束日</label>
+          <input id="fl-to" type="date">
+        </div>
+        <div class="field">
+          <label for="fl-type">類型</label>
+          <select id="fl-type">
+            <option value="">全部</option>
+            <option value="in">入庫</option>
+            <option value="out">出庫</option>
+          </select>
+        </div>
+        <div class="field grow">
+          <label for="fl-key">搜尋</label>
+          <input id="fl-key" placeholder="商品名稱、編號、經手人或備註">
+        </div>
+        <button class="btn ghost" id="fl-reset">重設</button>
+      </div>
+      <div class="table-wrap">
+        <table id="moves-table">
+          <thead>
+            <tr><th>日期</th><th>單號</th><th>類型</th><th>商品</th><th class="num">數量</th><th>經手人</th><th>車牌</th><th>電話</th><th>備註</th><th></th></tr>
+          </thead>
+          <tbody id="moves-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== 彈窗：商品 ===== -->
+<div class="overlay" id="product-overlay">
+  <div class="modal">
+    <h3 id="pm-title">新增商品</h3>
+    <p class="m-sub">編號建議用 SP-001 這類固定格式，方便流水對應。</p>
+    <form id="product-form" class="form-grid" autocomplete="off">
+      <div class="field">
+        <label for="pm-code">商品編號</label>
+        <input id="pm-code" placeholder="SP-013" required>
+      </div>
+      <div class="field">
+        <label for="pm-name">商品名稱</label>
+        <input id="pm-name" placeholder="例如 影印紙" required>
+      </div>
+      <div class="field">
+        <label for="pm-cat">類別</label>
+        <input id="pm-cat" list="cat-list" placeholder="辦公用品">
+        <datalist id="cat-list"></datalist>
+      </div>
+      <div class="field">
+        <label for="pm-spec">規格</label>
+        <input id="pm-spec" placeholder="70g/500張/包">
+      </div>
+      <div class="field">
+        <label for="pm-unit">單位</label>
+        <input id="pm-unit" list="unit-list" placeholder="包">
+        <datalist id="unit-list"></datalist>
+      </div>
+      <div class="field">
+        <label for="pm-open">期初庫存</label>
+        <input id="pm-open" type="number" min="0" step="1" value="0">
+      </div>
+      <div class="field">
+        <label for="pm-safe">安全庫存</label>
+        <input id="pm-safe" type="number" min="0" step="1" value="0">
+      </div>
+      <div class="foot" style="grid-column:1/-1">
+        <button type="button" class="btn danger-soft" id="pm-delete" style="margin-right:auto" hidden>刪除商品</button>
+        <button type="button" class="btn ghost" id="pm-cancel">取消</button>
+        <button type="submit" class="btn primary">儲存</button>
+      </div>
+    </form>
   </div>
 </div>
 
-<div id="mainApp" class="hidden">
-  <div class="container">
-    <h2>的士設備庫存</h2>
-    <div class="row">
-      <button id="btnStock">庫存列表</button>
-      <button id="btnIn">入庫</button>
-      <button id="btnOut">出庫</button>
-      <button id="btnLog">流水</button>
-    </div>
 
-    <!-- 庫存列表 -->
-    <div id="panelStock" class="panel">
-      <h3>庫存清單</h3>
-      <table><thead><tr><th>品名</th><th>數量</th></tr></thead><tbody id="stockTable"></tbody></table>
-    </div>
-
-    <!-- 入庫表單 -->
-    <div id="panelIn" class="panel hidden">
-      <h3>入庫</h3>
-      <select id="inItem">
-        <option value="咪錶">咪錶</option>
-        <option value="N96pos機">N96pos機</option>
-        <option value="POS機座">POS機座</option>
-        <option value="Taxi旗燈">Taxi旗燈</option>
-        <option value="豐田四座殼">豐田四座殼</option>
-        <option value="豐田混能殼">豐田混能殼</option>
-        <option value="MIFA殼">MIFA殼</option>
-        <option value="豐田四座三叉牌">豐田四座三叉牌</option>
-        <option value="小露寶三叉牌">小露寶三叉牌</option>
-        <option value="大露寶三叉牌">大露寶三叉牌</option>
-        <option value="BYD5座三叉牌">BYD5座三叉牌</option>
-        <option value="BYD6座三叉牌">BYD6座三叉牌</option>
-        <option value="五菱三叉牌">五菱三叉牌</option>
-        <option value="創維三叉牌">創維三叉牌</option>
-      </select>
-      <input type="number" id="inQty" min="1" placeholder="數量">
-      <button id="submitIn">確認入庫</button>
-      <div class="msg" id="msgIn"></div>
-    </div>
-
-    <!-- 出庫表單 -->
-    <div id="panelOut" class="panel hidden">
-      <h3>出庫</h3>
-      <select id="outItem">
-        <option value="咪錶">咪錶</option>
-        <option value="N96pos機">N96pos機</option>
-        <option value="POS機座">POS機座</option>
-        <option value="Taxi旗燈">Taxi旗燈</option>
-        <option value="豐田四座殼">豐田四座殼</option>
-        <option value="豐田混能殼">豐田混能殼</option>
-        <option value="MIFA殼">MIFA殼</option>
-        <option value="豐田四座三叉牌">豐田四座三叉牌</option>
-        <option value="小露寶三叉牌">小露寶三叉牌</option>
-        <option value="大露寶三叉牌">大露寶三叉牌</option>
-        <option value="BYD5座三叉牌">BYD5座三叉牌</option>
-        <option value="BYD6座三叉牌">BYD6座三叉牌</option>
-        <option value="五菱三叉牌">五菱三叉牌</option>
-        <option value="創維三叉牌">創維三叉牌</option>
-      </select>
-      <input type="number" id="outQty" min="1" placeholder="數量">
-      <select id="outHandler">
-        <option value="斌哥">斌哥</option>
-        <option value="阿榮">阿榮</option>
-      </select>
-      <select id="outPurpose">
-        <option value="新裝">新裝</option>
-        <option value="更換">更換</option>
-        <option value="出貨">出貨</option>
-      </select>
-      <input type="text" id="outPlate" placeholder="車牌（首位大寫英文字母）">
-      <input type="text" id="outPhone" placeholder="聯絡電話">
-      <input type="text" id="outReceiver" placeholder="收貨方">
-      <input type="text" id="outReason" placeholder="更換原因">
-      <button id="submitOut">確認出庫</button>
-      <div class="msg" id="msgOut"></div>
-    </div>
-
-    <!-- 流水 -->
-    <div id="panelLog" class="panel hidden">
-      <h3>出入庫流水</h3>
-      <table>
-        <thead>
-          <tr><th>時間</th><th>類型</th><th>品名</th><th>數量</th><th>經手</th><th>用途</th><th>車牌</th><th>收貨方</th><th>原因</th></tr>
-        </thead>
-        <tbody id="logTable"></tbody>
-      </table>
-    </div>
+<!-- ===== 登入 ===== -->
+<div class="overlay show" id="login-overlay">
+  <div class="modal" style="max-width:380px">
+    <h3>Wonder 庫存管理</h3>
+    <p class="m-sub">請輸入登入密碼</p>
+    <form id="login-form" class="form-grid" autocomplete="off">
+      <div class="field" style="grid-column:1/-1">
+        <label for="login-pwd">密碼</label>
+        <input id="login-pwd" type="password" placeholder="輸入密碼" required>
+      </div>
+      <div class="foot" style="grid-column:1/-1">
+        <button type="submit" class="btn primary">登入</button>
+      </div>
+    </form>
+    <p class="hint" id="login-msg" style="margin-top:10px"></p>
   </div>
 </div>
 
-<script src="app.js"></script>
+<div id="toast"></div>
+
+<!-- ===== 彈窗：編輯流水 ===== -->
+<div class="overlay" id="move-overlay">
+  <div class="modal">
+    <h3>編輯出入庫記錄</h3>
+    <p class="m-sub">修改後庫存會即時重新計算。</p>
+    <form id="move-form" class="form-grid" autocomplete="off">
+      <div class="field">
+        <label for="em-date">日期</label>
+        <input id="em-date" type="date" required>
+      </div>
+      <div class="field">
+        <label for="em-type">類型</label>
+        <select id="em-type" required>
+          <option value="out">出庫</option>
+          <option value="in">入庫</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="em-code">商品</label>
+        <select id="em-code" required></select>
+      </div>
+      <div class="field">
+        <label for="em-qty">數量</label>
+        <input id="em-qty" type="number" min="1" step="1" required>
+      </div>
+      <div class="field">
+        <label for="em-person">經手人</label>
+        <select id="em-person" required>
+          <option value="斌哥">斌哥</option>
+          <option value="阿榮">阿榮</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="em-purpose">用途</label>
+        <select id="em-purpose" required>
+          <option value="新裝">新裝</option>
+          <option value="更換">更換</option>
+          <option value="出貨">出貨</option>
+        </select>
+      </div>
+      <div class="field" id="em-plate-field">
+        <label for="em-plate">車牌</label>
+        <input id="em-plate" placeholder="填寫車牌號碼">
+      </div>
+      <div class="field" id="em-phone-field">
+        <label for="em-phone">聯絡電話</label>
+        <input id="em-phone" type="tel" inputmode="numeric" placeholder="填寫電話號碼">
+      </div>
+      <div class="field" id="em-receiver-field" hidden>
+        <label for="em-receiver">收貨方</label>
+        <input id="em-receiver" placeholder="填寫收貨方（客戶／車牌等）">
+      </div>
+      <div class="field" id="em-reason-field" hidden>
+        <label for="em-reason">更換原因</label>
+        <input id="em-reason" placeholder="填寫更換原因">
+      </div>
+      <div class="foot" style="grid-column:1/-1">
+        <button type="button" class="btn ghost" id="em-cancel">取消</button>
+        <button type="submit" class="btn primary">儲存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Wonder 庫存管理 · 雲端版（Cloudflare D1）
+   資料層走 Worker API，不再使用 localStorage 存庫存
+   ========================================================= */
+
+/* ---- ① 這裡改成你的 Worker 網址（結尾不要加斜線） ---- */
+const API_BASE = 'https://taxi-stock-api.zhenrongwang025.workers.dev';
+
+const APP_VERSION = '20261217b';
+const PWD_KEY = 'wonder_pwd_v1';
+
+(function clearOldCache(){
+  try{
+    if('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations){
+      navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(()=>{});
+    }
+    if(window.caches && caches.keys){
+      caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(()=>{});
+    }
+    const seen = sessionStorage.getItem('app_ver_seen');
+    if(seen !== APP_VERSION){
+      sessionStorage.setItem('app_ver_seen', APP_VERSION);
+      const u = new URL(location.href);
+      u.searchParams.set('v', APP_VERSION);
+      location.replace(u.toString());
+    }
+  }catch(e){}
+})();
+
+function hardRefresh(){
+  try{
+    if('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations){
+      navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(()=>{});
+    }
+    if(window.caches && caches.keys){
+      caches.keys().then(ks => ks.forEach(k => caches.delete(k))).catch(()=>{});
+    }
+    sessionStorage.removeItem('app_ver_seen');
+    const u = new URL(location.href);
+    u.searchParams.set('v', APP_VERSION + '_' + Date.now());
+    location.replace(u.toString());
+  }catch(e){ location.reload(); }
+}
+
+/* =========================================================
+   API
+   ========================================================= */
+let AUTH = '';
+
+async function api(path, opts){
+  opts = opts || {};
+  const headers = { 'Content-Type': 'application/json', 'x-app-key': AUTH || '' };
+  let res, data = null;
+  try{
+    res = await fetch(API_BASE + path, {
+      method: opts.method || 'GET',
+      headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+  }catch(e){
+    throw Object.assign(new Error('連不到後端（' + API_BASE + '），請檢查 Worker 網址與網絡'), { code: 'net' });
+  }
+  try{ data = await res.json(); }catch(e){}
+  if(res.status === 401) throw Object.assign(new Error('未登入或密碼錯誤'), { code: 401 });
+  if(!res.ok || (data && data.ok === false)) throw new Error((data && data.msg) || ('HTTP ' + res.status));
+  return data;
+}
+
+/* =========================================================
+   狀態
+   ========================================================= */
+const PEOPLE = ['斌哥', '阿榮'];
+const CAT_NAME = 'Taxi相關';
+
+let state = { products: [], moves: [] };
+
+async function refresh(){
+  const d = await api('/api/all');
+  state.products = d.products || [];
+  state.moves = d.moves || [];
+  renderAll();
+}
+
+/* =========================================================
+   工具
+   ========================================================= */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function esc(v){
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function qty(n){ return Number(n||0).toLocaleString('zh-HK'); }
+function s2t(s){ return s; }
+
+function productByCode(code){ return state.products.find(p => p.code === code); }
+function movesOf(code){ return state.moves.filter(m => m.code === code); }
+
+function calc(p){
+  const inbound  = movesOf(p.code).filter(m => m.type === 'in').reduce((s,m) => s + Number(m.qty||0), 0);
+  const outbound = movesOf(p.code).filter(m => m.type === 'out').reduce((s,m) => s + Number(m.qty||0), 0);
+  const cur = Number(p.open||0) + inbound - outbound;
+  const status = cur <= 0 ? 'bad' : (cur <= Number(p.safe||0) ? 'warn' : 'ok');
+  const label  = cur <= 0 ? '缺貨' : (cur <= Number(p.safe||0) ? '偏低' : '充足');
+  return { inbound, outbound, cur, status, label };
+}
+
+function toast(msg, bad){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.className = 'show' + (bad ? ' bad' : '');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.className = ''; }, 2400);
+}
+
+/* =========================================================
+   登入
+   ========================================================= */
+function showLogin(msg){
+  $('#login-overlay').classList.add('show');
+  $('#login-msg').textContent = msg || '';
+  setTimeout(() => $('#login-pwd').focus(), 60);
+}
+function hideLogin(){
+  $('#login-overlay').classList.remove('show');
+  $('#login-pwd').value = '';
+}
+
+$('#login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pwd = $('#login-pwd').value.trim();
+  if(!pwd){ $('#login-msg').textContent = '請輸入密碼'; return; }
+  $('#login-msg').textContent = '正在登入…';
+  AUTH = pwd;
+  try{
+    await refresh();
+    localStorage.setItem(PWD_KEY, pwd);
+    hideLogin();
+    toast('登入成功');
+  }catch(err){
+    AUTH = '';
+    if(err.code === 401){
+      $('#login-msg').textContent = '密碼錯誤';
+    }else{
+      $('#login-msg').textContent = err.message || '登入失敗';
+    }
+  }
+});
+
+function logout(){
+  AUTH = '';
+  localStorage.removeItem(PWD_KEY);
+  state = { products: [], moves: [] };
+  showLogin('已登出');
+}
+$('#logout').addEventListener('click', logout);
+
+/* =========================================================
+   渲染
+   ========================================================= */
+let currentType = 'out';
+
+function renderAll(){
+  renderSelects();
+  renderDash();
+  renderStock();
+  renderMoves();
+  renderToday();
+  renderRecordHint();
+}
+
+function renderSelects(){
+  renderPickList();
+  const cats = [...new Set(state.products.map(p => p.cat).filter(Boolean))];
+  $('#cat-list').innerHTML = cats.map(c => '<option value="' + esc(c) + '"></option>').join('');
+  const units = [...new Set(state.products.map(p => p.unit).filter(Boolean))];
+  $('#unit-list').innerHTML = units.map(u => '<option value="' + esc(u) + '"></option>').join('');
+}
+
+function renderPickList(){
+  const box = $('#f-pick-list');
+  const key = ($('#f-search').value || '').trim().toLowerCase();
+  const prev = {};
+  $$('.pick-check', box).forEach(ch => {
+    const q = box.querySelector('.pick-qty[data-code="' + ch.dataset.code + '"]');
+    prev[ch.dataset.code] = {checked: ch.checked, qty: q ? q.value : ''};
+  });
+  const rows = state.products.filter(p => !key || p.name.toLowerCase().includes(key) || p.code.toLowerCase().includes(key));
+  if(!rows.length){
+    box.innerHTML = '<div class="pick-empty">沒有符合的商品</div>';
+    return;
+  }
+  box.innerHTML = rows.map(p => {
+    const c = calc(p);
+    const st = prev[p.code] || {checked:false, qty:''};
+    return '<label class="pick-row">' +
+      '<input type="checkbox" class="pick-check" data-code="' + esc(p.code) + '"' + (st.checked ? ' checked' : '') + '>' +
+      '<span class="pick-name">' + esc(p.name) + '</span>' +
+      '<span class="pick-stock">現有 ' + qty(c.cur) + ' ' + esc(p.unit||'') + '</span>' +
+      '<input type="number" class="pick-qty" data-code="' + esc(p.code) + '" min="1" step="1" inputmode="numeric" placeholder="數量" value="' + esc(st.qty) + '"' + (st.checked ? '' : ' disabled') + '>' +
+    '</label>';
+  }).join('');
+}
+
+function selectedLines(){
+  const out = [];
+  $$('.pick-check').forEach(ch => {
+    if(!ch.checked) return;
+    const q = $('.pick-qty[data-code="' + ch.dataset.code + '"]');
+    const n = parseInt(q ? q.value : '', 10);
+    if(n > 0) out.push({code: ch.dataset.code, qty: n});
+  });
+  return out;
+}
+
+function renderDash(){
+  const list = state.products.map(p => ({p, c: calc(p)}));
+  const outCount = list.filter(x => x.c.status === 'bad').length;
+  const lowCount = list.filter(x => x.c.status === 'warn').length;
+  const todayOut = state.moves.filter(m => m.date === todayStr() && m.type === 'out')
+                              .reduce((s,m) => s + Number(m.qty||0), 0);
+
+  $('#dash-stats').innerHTML = [
+    {k:'今日出庫', v:todayOut, s:'件', cls:'live'},
+    {k:'品項數', v:list.length, s:'項', cls:''},
+    {k:'缺貨品項', v:outCount, s:'項', cls: outCount ? 'alert' : ''},
+    {k:'低於安全庫存', v:lowCount, s:'項', cls: lowCount ? 'warn' : ''}
+  ].map(s => '<div class="stat ' + s.cls + '"><span class="k">' + s.k + (s.cls==='live' ? '<span class="live-dot"></span>' : '') + '</span><span class="v">' + s.v + '<small>' + s.s + '</small></span></div>').join('');
+
+  const alerts = list.filter(x => x.c.status !== 'ok')
+                     .sort((a,b) => (a.c.cur - a.p.safe) - (b.c.cur - b.p.safe));
+  $('#dash-alerts').innerHTML = alerts.length
+    ? '<div class="movelist">' + alerts.map(({p,c}) => (
+        '<div class="move">' +
+          '<span class="dot ' + (c.status === 'bad' ? 'out' : 'in') + '"></span>' +
+          '<div class="main"><div class="l1"><span class="n">' + esc(p.name) + '</span>' +
+            '<span class="badge ' + c.status + '">' + c.label + '</span></div>' +
+            '<div class="l2"><span class="code">' + esc(p.code) + '</span>　安全庫存 ' + qty(p.safe) + ' ' + esc(p.unit||'') + '</div></div>' +
+          '<span class="qty">' + qty(c.cur) + ' ' + esc(p.unit||'') + '</span>' +
+        '</div>'
+      )).join('') + '</div>'
+    : '<div class="empty">目前沒有需要補貨的品項</div>';
+
+  const recent = state.moves.slice().sort(sortMoves).slice(0,6);
+  $('#dash-moves').innerHTML = recent.length ? recent.map(moveRow).join('') : '<div class="empty">還沒有任何出入庫記錄</div>';
+
+  const todayOutMoves = state.moves.filter(m => m.date === todayStr() && m.type === 'out');
+  const purposeCount = { '新裝':0, '更換':0, '出貨':0 };
+  todayOutMoves.forEach(m => { const pur = purposeOf(m); if(pur in purposeCount) purposeCount[pur] += Number(m.qty||0); });
+  $('#dash-purpose').innerHTML = ['新裝','更換','出貨'].map(p => {
+    return '<div class="stat"><span class="k">' + p + '</span><span class="v">' + purposeCount[p] + '<small>件</small></span></div>';
+  }).join('');
+
+  const todayOutQty = todayOutMoves.reduce((s,m) => s + Number(m.qty||0), 0);
+  const groups = {};
+  todayOutMoves.forEach(m => {
+    if(!groups[m.code]) groups[m.code] = { code:m.code, qty:0, notes:[], persons:new Set(), purposes:[] };
+    groups[m.code].qty += Number(m.qty||0);
+    groups[m.code].purposes.push(purposeOf(m));
+    if(m.note) groups[m.code].notes.push(m.note);
+    if(m.person) groups[m.code].persons.add(m.person);
+  });
+  const groupRows = Object.values(groups).sort((a,b) => b.qty - a.qty);
+  $('#today-out-sub').textContent = todayOutMoves.length ? todayOutQty + ' 件' : '';
+  $('#today-out-detail').innerHTML = groupRows.length
+    ? groupRows.map(g => {
+        const p = productByCode(g.code);
+        const notes = [...new Set(g.notes)].join('；');
+        const persons = [...g.persons].join('、');
+        const purSet = [...new Set(g.purposes.filter(Boolean))];
+        const badges = purSet.map(pur => {
+          const cls = pur === '新裝' ? 'new' : pur === '更換' ? 'swap' : 'out';
+          return '<span class="badge ' + cls + '">' + esc(pur) + '</span>';
+        }).join(' ');
+        return '<div class="move">' +
+          '<span class="dot out"></span>' +
+          '<div class="main">' +
+            '<div class="l1"><span class="n">' + esc(p ? p.name : g.code) + '</span> ' + badges + '</div>' +
+            '<div class="l2">' + (persons ? '　' + esc(persons) : '') + (notes ? '　' + esc(notes) : '') + '</div>' +
+          '</div>' +
+          '<span class="qty out">−' + qty(g.qty) + '</span>' +
+        '</div>';
+      }).join('')
+    : '<div class="empty">今天還沒有出庫記錄</div>';
+}
+
+function renderStock(){
+  const body = $('#stock-body');
+  if(!state.products.length){
+    body.innerHTML = '<tr><td colspan="10"><div class="empty">還沒有商品，按右上角「新增商品」開始</div></td></tr>';
+    return;
+  }
+  body.innerHTML = state.products.map(p => {
+    const c = calc(p);
+    return '<tr>' +
+      '<td><span class="code">' + esc(p.code) + '</span></td>' +
+      '<td><span class="pname">' + esc(p.name) + '</span></td>' +
+      '<td><span>' + esc(p.cat||'—') + '</span></td>' +
+      '<td><span>' + esc(p.unit||'—') + '</span></td>' +
+      '<td class="num">' + qty(c.inbound) + '</td>' +
+      '<td class="num">' + qty(c.outbound) + '</td>' +
+      '<td class="num"><strong>' + qty(c.cur) + '</strong></td>' +
+      '<td class="num">' + qty(p.safe) + '</td>' +
+      '<td><span class="badge ' + c.status + '">' + c.label + '</span></td>' +
+      '<td><div class="row-actions"><button class="btn ghost tiny" data-edit="' + esc(p.code) + '">編輯</button></div></td>' +
+    '</tr>';
+  }).join('');
+}
+
+function sortMoves(a,b){
+  if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+  return (b.no||'').localeCompare(a.no||'');
+}
+
+function purposeOf(m){
+  if(m.purpose) return m.purpose;
+  if(m.note){
+    const hit = m.note.match(/^(新裝|更換|出貨)：/);
+    if(hit) return hit[1];
+  }
+  return '出貨';
+}
+function badgeInfo(m){
+  if(m.type === 'in') return {label:'入庫', cls:'in'};
+  const pur = purposeOf(m);
+  const cls = pur === '新裝' ? 'new' : pur === '更換' ? 'swap' : 'out';
+  return {label: pur, cls};
+}
+function moveRow(m, editId){
+  const p = productByCode(m.code);
+  const isIn = m.type === 'in';
+  const b = badgeInfo(m);
+  const action = editId
+    ? '<div class="row-actions"><button class="btn ghost tiny" data-medit="' + esc(editId) + '">編輯</button></div>'
+    : '';
+  return '<div class="move">' +
+    '<span class="dot ' + (isIn ? 'in' : 'out') + '"></span>' +
+    '<div class="main">' +
+      '<div class="l1"><span class="n">' + esc(p ? p.name : '（已刪除商品）') + '</span>' +
+        '<span class="badge ' + b.cls + '">' + esc(b.label) + '</span></div>' +
+      '<div class="l2">' + esc(m.date) + '　' + esc(m.no||'') +
+        (m.person ? '　' + esc(m.person) : '') +
+        (m.note ? '　' + esc(m.note) : '') + '</div>' +
+    '</div>' +
+    '<span class="qty ' + (isIn ? 'in' : 'out') + '">' + (isIn ? '+' : '−') + qty(m.qty) + '</span>' +
+    action +
+  '</div>';
+}
+
+function filteredMoves(){
+  const from = $('#fl-from').value;
+  const to   = $('#fl-to').value;
+  const type = $('#fl-type').value;
+  const key  = $('#fl-key').value.trim().toLowerCase();
+  return state.moves.filter(m => {
+    if(from && m.date < from) return false;
+    if(to && m.date > to) return false;
+    if(type && m.type !== type) return false;
+    if(key){
+      const p = productByCode(m.code);
+      const hay = [m.code, p ? p.name : '', m.person || '', m.note || '', m.no || '', m.plate || '', m.phone || '', m.receiver || ''].join(' ').toLowerCase();
+      if(hay.indexOf(key) === -1) return false;
+    }
+    return true;
+  }).sort(sortMoves);
+}
+
+function renderMoves(){
+  const rows = filteredMoves();
+  $('#moves-count').textContent = '共 ' + rows.length + ' 筆';
+  const body = $('#moves-body');
+  if(!rows.length){
+    body.innerHTML = '<tr><td colspan="10"><div class="empty">沒有符合條件的記錄</div></td></tr>';
+    return;
+  }
+  body.innerHTML = rows.map(m => {
+    const p = productByCode(m.code);
+    const isIn = m.type === 'in';
+    const b = badgeInfo(m);
+    return '<tr>' +
+      '<td><span>' + esc(m.date) + '</span></td>' +
+      '<td><span class="code">' + esc(m.no||'—') + '</span></td>' +
+      '<td><span class="badge ' + b.cls + '">' + esc(b.label) + '</span></td>' +
+      '<td><span class="pname">' + esc(p ? p.name : m.code) + '</span> <span class="code">' + esc(m.code) + '</span></td>' +
+      '<td class="num"><strong>' + (isIn ? '+' : '−') + qty(m.qty) + '</strong></td>' +
+      '<td><span>' + esc(m.person||'—') + '</span></td>' +
+      '<td><span class="code">' + esc(m.plate||'—') + '</span></td>' +
+      '<td><span>' + esc(m.phone||'—') + '</span></td>' +
+      '<td><span>' + esc(m.note||'—') + '</span></td>' +
+      '<td><div class="row-actions"><button class="btn ghost tiny" data-medit="' + esc(m.id || m.no) + '">編輯</button><button class="btn ghost tiny" data-del="' + esc(m.id || m.no) + '">刪除</button></div></td>' +
+    '</tr>';
+  }).join('');
+}
+
+function renderToday(){
+  const rows = state.moves.filter(m => m.date === todayStr()).sort(sortMoves);
+  $('#today-count').textContent = rows.length ? rows.length + ' 筆' : '';
+  $('#today-moves').innerHTML = rows.length ? rows.map(m => moveRow(m, m.id || m.no)).join('') : '<div class="empty">今天還沒有登記，左邊填一筆就出現了</div>';
+}
+
+function renderRecordHint(){
+  const lines = selectedLines();
+  const btn = $('#submit-btn');
+  btn.textContent = currentType === 'in' ? '確認入庫' : '確認出庫';
+  $('#submit-hint').textContent = lines.length ? ('已選 ' + lines.length + ' 項') : '先勾選商品並填數量';
+}
+
+/* =========================================================
+   互動
+   ========================================================= */
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-view]');
+  if(!b) return;
+  $$('#tabs button').forEach(x => x.classList.toggle('active', x === b));
+  $$('section.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + b.dataset.view));
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+document.addEventListener('click', e => {
+  const jump = e.target.closest('[data-jump]');
+  if(jump){ $('#tabs button[data-view="' + jump.dataset.jump + '"]').click(); }
+});
+
+$$('[data-collapsible] .card-head').forEach(head => {
+  head.addEventListener('click', e => {
+    if(e.target.closest('button')) return;
+    head.closest('[data-collapsible]').classList.toggle('collapsed');
+  });
+});
+
+$('#type-seg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-type]');
+  if(!b) return;
+  currentType = b.dataset.type;
+  $$('#type-seg button').forEach(x => x.classList.toggle('on', x === b));
+  renderRecordHint();
+  syncRecordForm();
+});
+
+$('#f-pick-list').addEventListener('change', e => {
+  const ch = e.target.closest('.pick-check');
+  if(ch){
+    const q = $('.pick-qty[data-code="' + ch.dataset.code + '"]');
+    if(q){ q.disabled = !ch.checked; if(ch.checked) q.focus(); }
+    renderRecordHint();
+    return;
+  }
+  renderRecordHint();
+});
+$('#f-pick-list').addEventListener('input', e => {
+  if(e.target.closest('.pick-qty')) renderRecordHint();
+});
+$('#f-search').addEventListener('input', renderPickList);
+
+function syncPurpose(){
+  const out = $('#f-purpose').value === '出貨';
+  const swap = $('#f-purpose').value === '更換';
+  $('#receiver-field').hidden = !out;
+  $('#f-receiver').required = out;
+  $('#plate-field').hidden = out;
+  $('#f-plate').required = !out;
+  $('#phone-field').hidden = out;
+  $('#f-phone').required = !out;
+  $('#reason-field').hidden = !swap;
+  $('#f-reason').required = swap;
+}
+function syncRecordForm(){
+  if(currentType !== 'out'){
+    $('#purpose-field').hidden = true;
+    $('#plate-field').hidden = true;
+    $('#phone-field').hidden = true;
+    $('#receiver-field').hidden = true;
+    $('#reason-field').hidden = true;
+    $('#f-plate').required = false;
+    $('#f-phone').required = false;
+    $('#f-reason').required = false;
+    $('#f-receiver').required = false;
+  }else{
+    $('#purpose-field').hidden = false;
+    syncPurpose();
+  }
+}
+$('#f-purpose').addEventListener('change', syncPurpose);
+$('#f-plate').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase(); });
+
+/* 登記送出（可一次多項）→ 寫入雲端 */
+$('#record-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const date = $('#f-date').value || todayStr();
+  const person = $('#f-person').value;
+  const purpose = $('#f-purpose').value;
+  const receiver = s2t($('#f-receiver').value.trim());
+  const plateRaw = $('#f-plate').value.trim();
+  const phoneRaw = $('#f-phone').value.trim().replace(/[－—–\s\-()]/g, '');
+  const plate = plateRaw.toUpperCase();
+  const reason = s2t($('#f-reason').value.trim());
+  let note = '';
+
+  if(currentType === 'out'){
+    if(purpose === '出貨'){
+      if(!receiver){ toast('請填寫收貨方', true); return; }
+      note = '出貨：' + receiver;
+    }else{
+      if(!plate){ toast('請填寫車牌', true); return; }
+      if(!/^[A-Z]/.test(plate)){ toast('車牌首位必須是大寫英文字母，請先改成英文字母開頭', true); return; }
+      if(!phoneRaw){ toast('請填寫聯絡電話', true); return; }
+      if(!/^[0-9]{6,15}$/.test(phoneRaw)){ toast('電話號碼只能是數字（6～15 位），請檢查一下', true); return; }
+      if(purpose === '更換' && !reason){ toast('請填寫更換原因', true); return; }
+      note = purpose + '：' + plate + '｜' + phoneRaw + (purpose === '更換' ? '｜原因：' + reason : '');
+    }
+  }
+  const lines = selectedLines();
+  if(!lines.length){ toast('請至少勾選一個商品並填數量', true); return; }
+
+  const prefix = currentType === 'in' ? 'RK' : 'CK';
+  const ymd = date.replace(/-/g,'').slice(2);
+  let seq = state.moves.filter(m => m.no && m.no.indexOf(prefix + '-' + ymd) === 0).length;
+  const warnings = [];
+  const payload = [];
+
+  lines.forEach(line => {
+    const p = productByCode(line.code);
+    if(!p) return;
+    const c = calc(p);
+    if(currentType === 'out' && line.qty > c.cur){
+      warnings.push(p.name + '（現有 ' + c.cur + '）');
+    }
+    seq += 1;
+    const no = prefix + '-' + ymd + '-' + String(seq).padStart(2,'0');
+    payload.push({
+      id: 'mv_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+      date, no, type: currentType, code: p.code, qty: line.qty,
+      person, note,
+      plate: currentType === 'out' && purpose !== '出貨' ? plate : '',
+      phone: currentType === 'out' && purpose !== '出貨' ? phoneRaw : '',
+      receiver: currentType === 'out' && purpose === '出貨' ? receiver : '',
+      reason: currentType === 'out' && purpose === '更換' ? reason : '',
+      purpose: currentType === 'out' ? purpose : ''
+    });
+  });
+
+  const btn = $('#submit-btn');
+  btn.disabled = true;
+  try{
+    await api('/api/moves', { method:'POST', body:{ moves: payload } });
+    await refresh();
+  }catch(err){
+    toast('儲存失敗：' + err.message, true);
+    btn.disabled = false;
+    return;
+  }
+  btn.disabled = false;
+
+  $$('.pick-check').forEach(ch => { ch.checked = false; });
+  $$('.pick-qty').forEach(q => { q.value = ''; q.disabled = true; });
+  $('#f-purpose').value = '新裝';
+  $('#f-receiver').value = '';
+  $('#f-plate').value = '';
+  $('#f-phone').value = '';
+  $('#f-reason').value = '';
+  syncRecordForm();
+  renderAll();
+
+  if(warnings.length){
+    toast('庫存不足：' + warnings.join('、') + '，已照記為負庫存', true);
+  }else{
+    toast((currentType === 'in' ? '已入庫 ' : '已出庫 ') + payload.length + ' 項');
+  }
+  $('#f-search').focus();
+});
+
+/* 庫存表：編輯 */
+$('#stock-body').addEventListener('click', e => {
+  const b = e.target.closest('[data-edit]');
+  if(!b) return;
+  openProductModal(b.dataset.edit);
+});
+
+/* 流水表：刪除（兩段確認）→ 雲端刪除 */
+$('#moves-body').addEventListener('click', async e => {
+  const b = e.target.closest('[data-del]');
+  if(!b) return;
+  if(b.dataset.confirm !== '1'){
+    b.dataset.confirm = '1';
+    b.textContent = '確定刪除？';
+    b.classList.add('danger-soft');
+    setTimeout(() => {
+      if(b.isConnected && b.dataset.confirm === '1'){
+        b.dataset.confirm = '0';
+        b.textContent = '刪除';
+        b.classList.remove('danger-soft');
+      }
+    }, 2600);
+    return;
+  }
+  const id = b.dataset.del;
+  const m = state.moves.find(x => String(x.id || x.no) === String(id));
+  if(!m) return;
+  try{
+    await api('/api/moves/delete', { method:'POST', body:{ id: m.id, no: m.no } });
+    await refresh();
+    toast('已刪除，庫存已同步更新');
+  }catch(err){ toast('刪除失敗：' + err.message, true); }
+});
+
+/* 篩選 */
+['#fl-from','#fl-to','#fl-type','#fl-key'].forEach(sel => {
+  $(sel).addEventListener('input', renderMoves);
+  $(sel).addEventListener('change', renderMoves);
+});
+$('#fl-reset').addEventListener('click', () => {
+  $('#fl-from').value = ''; $('#fl-to').value = '';
+  $('#fl-type').value = ''; $('#fl-key').value = '';
+  renderMoves();
+});
+
+/* ===== 商品彈窗 ===== */
+let editingCode = null;
+
+function openProductModal(code){
+  editingCode = code || null;
+  const p = code ? productByCode(code) : null;
+  $('#pm-title').textContent = p ? '編輯商品' : '新增商品';
+  $('#pm-code').value  = p ? p.code  : '';
+  $('#pm-code').disabled = !!p;
+  $('#pm-name').value  = p ? p.name : '';
+  $('#pm-cat').value   = p ? (p.cat||'') : CAT_NAME;
+  $('#pm-spec').value  = p ? (p.spec||'') : '';
+  $('#pm-unit').value  = p ? (p.unit||'') : '件';
+  $('#pm-open').value  = p ? p.open : 0;
+  $('#pm-safe').value  = p ? p.safe : 0;
+  const delBtn = $('#pm-delete');
+  delBtn.hidden = !p;
+  delBtn.dataset.confirm = '0';
+  delBtn.textContent = '刪除商品';
+  $('#product-overlay').classList.add('show');
+  setTimeout(() => $('#pm-name').focus(), 50);
+}
+function closeProductModal(){
+  $('#product-overlay').classList.remove('show');
+  $('#pm-code').disabled = false;
+  $('#pm-delete').dataset.confirm = '0';
+  $('#pm-delete').textContent = '刪除商品';
+  editingCode = null;
+}
+$('#add-product').addEventListener('click', () => openProductModal(null));
+$('#pm-cancel').addEventListener('click', closeProductModal);
+$('#product-overlay').addEventListener('click', e => { if(e.target.id === 'product-overlay') closeProductModal(); });
+
+$('#pm-delete').addEventListener('click', async () => {
+  if(!editingCode) return;
+  const p = productByCode(editingCode);
+  if(!p) return;
+  const delBtn = $('#pm-delete');
+  if(delBtn.dataset.confirm !== '1'){
+    delBtn.dataset.confirm = '1';
+    delBtn.textContent = '再按一次確認刪除';
+    return;
+  }
+  const refCount = state.moves.filter(m => m.code === editingCode).length;
+  try{
+    await api('/api/products/delete', { method:'POST', body:{ code: editingCode } });
+    await refresh();
+    closeProductModal();
+    toast('已刪除 ' + p.name + (refCount ? '；相關 ' + refCount + ' 筆流水保留' : ''));
+  }catch(err){ toast('刪除失敗：' + err.message, true); }
+});
+
+$('#product-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const code = $('#pm-code').value.trim().toUpperCase();
+  const name = $('#pm-name').value.trim();
+  if(!code || !name){ toast('編號與名稱必填', true); return; }
+
+  const payload = {
+    code, name,
+    cat: $('#pm-cat').value.trim(),
+    spec: $('#pm-spec').value.trim(),
+    unit: $('#pm-unit').value.trim(),
+    open: parseInt($('#pm-open').value, 10) || 0,
+    safe: parseInt($('#pm-safe').value, 10) || 0
+  };
+
+  if(!editingCode && productByCode(code)){ toast('編號 ' + code + ' 已存在', true); return; }
+
+  try{
+    await api('/api/products', { method:'POST', body:{ product: payload } });
+    await refresh();
+    closeProductModal();
+    toast((editingCode ? '已更新 ' : '已新增 ') + payload.name);
+  }catch(err){ toast('儲存失敗：' + err.message, true); }
+});
+
+/* ===== 編輯流水彈窗 ===== */
+let editingMoveId = null;
+
+function moveNote(purpose, plate, phone, receiver, reason){
+  if(purpose === '出貨') return receiver ? '出貨：' + receiver : '出貨';
+  if(!plate) return purpose;
+  return purpose + '：' + plate + '｜' + phone + (purpose === '更換' && reason ? '｜原因：' + reason : '');
+}
+function syncMoveForm(){
+  const out = $('#em-purpose').value === '出貨';
+  const swap = $('#em-purpose').value === '更換';
+  $('#em-receiver-field').hidden = !out;
+  $('#em-plate-field').hidden = out;
+  $('#em-phone-field').hidden = out;
+  $('#em-reason-field').hidden = !swap;
+}
+function openMoveModal(id){
+  const m = state.moves.find(x => String(x.id || x.no) === String(id));
+  if(!m) return;
+  editingMoveId = id;
+  $('#em-code').innerHTML = state.products.map(p =>
+    '<option value="' + esc(p.code) + '">' + esc(p.code) + ' ' + esc(p.name) + '</option>').join('');
+  $('#em-date').value = m.date || todayStr();
+  $('#em-type').value = m.type;
+  $('#em-code').value = m.code;
+  $('#em-qty').value = m.qty;
+  $('#em-person').value = m.person || '阿榮';
+  $('#em-purpose').value = m.purpose || '新裝';
+  $('#em-plate').value = m.plate || '';
+  $('#em-phone').value = m.phone || '';
+  $('#em-receiver').value = m.receiver || '';
+  $('#em-reason').value = m.reason || '';
+  syncMoveForm();
+  $('#move-overlay').classList.add('show');
+}
+function closeMoveModal(){
+  $('#move-overlay').classList.remove('show');
+  editingMoveId = null;
+}
+$('#em-cancel').addEventListener('click', closeMoveModal);
+$('#move-overlay').addEventListener('click', e => { if(e.target.id === 'move-overlay') closeMoveModal(); });
+$('#em-purpose').addEventListener('change', syncMoveForm);
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-medit]');
+  if(b) openMoveModal(b.dataset.medit);
+});
+
+$('#move-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = state.moves.find(x => String(x.id || x.no) === String(editingMoveId));
+  if(!m) return;
+  const date = $('#em-date').value || todayStr();
+  const type = $('#em-type').value;
+  const code = $('#em-code').value.trim().toUpperCase();
+  const n = parseInt($('#em-qty').value, 10);
+  const person = $('#em-person').value;
+  const purpose = $('#em-purpose').value;
+  const plate = $('#em-plate').value.trim().toUpperCase();
+  const phone = $('#em-phone').value.trim().replace(/[－—–\s\-()]/g, '');
+  const receiver = $('#em-receiver').value.trim();
+  const reason = $('#em-reason').value.trim();
+
+  if(!productByCode(code)){ toast('商品不存在', true); return; }
+  if(!n || n <= 0){ toast('數量必須大於 0', true); return; }
+  if(purpose !== '出貨'){
+    if(!plate){ toast('請填寫車牌', true); return; }
+    if(!/^[A-Z]/.test(plate)){ toast('車牌首位必須是大寫英文字母', true); return; }
+    if(!phone){ toast('請填寫聯絡電話', true); return; }
+    if(!/^[0-9]{6,15}$/.test(phone)){ toast('電話號碼只能是數字（6～15 位）', true); return; }
+    if(purpose === '更換' && !reason){ toast('請填寫更換原因', true); return; }
+  }else{
+    if(!receiver){ toast('請填寫收貨方', true); return; }
+  }
+
+  const payload = {
+    id: m.id, no: m.no, date, type, code, qty: n, person, purpose,
+    plate: purpose !== '出貨' ? plate : '',
+    phone: purpose !== '出貨' ? phone : '',
+    receiver: purpose === '出貨' ? receiver : '',
+    reason: purpose === '更換' ? reason : '',
+    note: moveNote(purpose, plate, phone, receiver, reason)
+  };
+
+  try{
+    await api('/api/moves/update', { method:'POST', body:{ move: payload } });
+    await refresh();
+    closeMoveModal();
+    toast('已更新記錄');
+  }catch(err){ toast('更新失敗：' + err.message, true); }
+});
+
+/* =========================================================
+   匯出 / 備份（規則與原版一致）
+   ========================================================= */
+function download(filename, text, mime){
+  const blob = new Blob(['\ufeff' + text], {type: mime || 'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+function csvCell(v){
+  const s = String(v == null ? '' : v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+}
+function csv(rows){ return rows.map(r => r.map(csvCell).join(',')).join('\r\n'); }
+
+$('#export-stock').addEventListener('click', () => {
+  const head = ['商品編號','商品名稱','類別','單位','本期入庫','本期出庫','現有庫存','安全庫存','庫存狀態'];
+  const rows = state.products.map(p => {
+    const c = calc(p);
+    return [p.code, p.name, p.cat, p.unit, c.inbound, c.outbound, c.cur, p.safe, c.label];
+  });
+  download('Wonder庫存_' + todayStr().replace(/-/g,'') + '.csv', csv([head].concat(rows)));
+  toast('已匯出庫存 CSV');
+});
+
+$('#export-moves').addEventListener('click', () => {
+  const head = ['日期','單號','類型','商品編號','商品名稱','數量','經手人','用途','車牌','電話','收貨方','更換原因','備註'];
+  const rows = filteredMoves().map(m => {
+    const p = productByCode(m.code);
+    return [m.date, m.no, badgeInfo(m).label, m.code, p ? p.name : '', m.qty, m.person,
+      (m.type === 'in' ? '' : (m.purpose || purposeOf(m))), m.plate||'', m.phone||'', m.receiver||'', m.reason||'', m.note];
+  });
+  download('Wonder流水_' + todayStr().replace(/-/g,'') + '.csv', csv([head].concat(rows)));
+  toast('已匯出流水 CSV');
+});
+
+$('#export-xlsx').addEventListener('click', async () => {
+  toast('正在準備 Excel…');
+  try{
+    if(typeof ExcelJS === 'undefined'){
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = 'https://fastly.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+        s.onload = res; s.onerror = () => rej(new Error('load fail'));
+        document.head.appendChild(s);
+      });
+    }
+  }catch(e){ toast('Excel 元件載入失敗，請檢查網絡後重試', true); return; }
+
+  const FONT = '新細明體';
+  const HEAD_FILL = 'FFC6D9F1';
+  const thinLine = { style:'thin', color:{ argb:'FF000000' } };
+  const borderAll = { top:thinLine, left:thinLine, bottom:thinLine, right:thinLine };
+  const center = { horizontal:'center' };
+
+  const wb = new ExcelJS.Workbook();
+
+  /* --- 庫存 --- */
+  const ws = wb.addWorksheet('庫存', {
+    views: [{ state:'frozen', xSplit:0, ySplit:2 }],
+    properties: { defaultRowHeight: 17.6 }
+  });
+  ws.getColumn(1).width = 13.5;
+  ws.getColumn(2).width = 23.07;
+  ws.getColumn(3).width = 13.63;
+  ws.getColumn(4).width = 8.83;
+  for(let i = 5; i <= 9; i++) ws.getColumn(i).width = 13.5;
+
+  ws.getRow(1).height = 26;
+  const titleCell = ws.getCell('B1');
+  titleCell.value = 'Taxi庫存盤點';
+  titleCell.font = { name: FONT, size: 18, bold: true };
+  titleCell.alignment = center;
+  ws.mergeCells('B1:G1');
+
+  const stockHead = ['商品編號','商品名稱','類別','單位','本期入庫','本期出庫','現有庫存','安全庫存','庫存狀態'];
+  const headRow = ws.getRow(2);
+  headRow.height = 23.2;
+  stockHead.forEach((h, i) => {
+    const c = headRow.getCell(i + 1);
+    c.value = h;
+    c.font = { name: FONT, size: 16, bold: true };
+    c.alignment = center;
+    c.fill = { type:'pattern', pattern:'solid', fgColor:{ argb: HEAD_FILL } };
+  });
+
+  state.products.forEach((p, idx) => {
+    const c0 = calc(p);
+    const row = ws.getRow(idx + 3);
+    row.height = 23.2;
+    [p.code, p.name, p.cat, p.unit, c0.inbound, c0.outbound, c0.cur, p.safe, c0.label].forEach((v, i) => {
+      const c = row.getCell(i + 1);
+      c.value = v;
+      c.font = { name: FONT, size: 16 };
+      c.alignment = center;
+      c.border = borderAll;
+    });
+  });
+
+  /* --- 流水 --- */
+  const ws2 = wb.addWorksheet('流水', { properties: { defaultRowHeight: 17.6 } });
+  [20.83, 24.44, 8.83, 11.83, 15.44, 8.83, 8.83, 8.83, 15.44, 17.23, 8.83, 10.04, 35.23]
+    .forEach((w, i) => ws2.getColumn(i + 1).width = w);
+
+  const moveHead = ['日期','單號','類型','商品編號','商品名稱','數量','經手人','用途','車牌','電話','收貨方','更換原因','備註'];
+  const moveRows = filteredMoves().map(m => {
+    const p = productByCode(m.code);
+    return [m.date, m.no, badgeInfo(m).label, m.code, p ? p.name : '', m.qty, m.person,
+      (m.type === 'in' ? '' : (m.purpose || purposeOf(m))), m.plate||'', m.phone||'', m.receiver||'', m.reason||'', m.note];
+  });
+
+  [moveHead].concat(moveRows).forEach((r, ri) => {
+    const row = ws2.getRow(ri + 1);
+    r.forEach((v, ci) => {
+      const c = row.getCell(ci + 1);
+      c.value = v;
+      c.font = { name: FONT, size: 12 };
+    });
+  });
+
+  /* --- 用途統計明細 --- */
+  const ws3 = wb.addWorksheet('用途統計', {
+    views: [{ state:'frozen', xSplit:0, ySplit:2 }],
+    properties: { defaultRowHeight: 17.6 }
+  });
+  ws3.getColumn(1).width = 13.5;
+  ws3.getColumn(2).width = 23.07;
+  for(let i = 3; i <= 6; i++) ws3.getColumn(i).width = 13.5;
+
+  ws3.getRow(1).height = 26;
+  const t3 = ws3.getCell('B1');
+  t3.value = '新裝／更換／出貨 統計明細';
+  t3.font = { name: FONT, size: 18, bold: true };
+  t3.alignment = center;
+  ws3.mergeCells('B1:F1');
+
+  const pHead = ['商品編號','商品名稱','新裝','更換','出貨','合計'];
+  const pHeadRow = ws3.getRow(2);
+  pHeadRow.height = 23.2;
+  pHead.forEach((h, i) => {
+    const c = pHeadRow.getCell(i + 1);
+    c.value = h;
+    c.font = { name: FONT, size: 16, bold: true };
+    c.alignment = center;
+    c.fill = { type:'pattern', pattern:'solid', fgColor:{ argb: HEAD_FILL } };
+  });
+
+  const outMoves = filteredMoves().filter(m => m.type === 'out');
+  const pStat = {};
+  state.products.forEach(p => { pStat[p.code] = { '新裝':0, '更換':0, '出貨':0 }; });
+  outMoves.forEach(m => {
+    const pur = m.purpose || purposeOf(m);
+    if(!pStat[m.code]) pStat[m.code] = { '新裝':0, '更換':0, '出貨':0 };
+    if(pur in pStat[m.code]) pStat[m.code][pur] += Number(m.qty||0);
+  });
+
+  const sumAll = { '新裝':0, '更換':0, '出貨':0 };
+  state.products.forEach((p, idx) => {
+    const s = pStat[p.code];
+    const total = s['新裝'] + s['更換'] + s['出貨'];
+    sumAll['新裝'] += s['新裝']; sumAll['更換'] += s['更換']; sumAll['出貨'] += s['出貨'];
+    const row = ws3.getRow(idx + 3);
+    row.height = 23.2;
+    [p.code, p.name, s['新裝'], s['更換'], s['出貨'], total].forEach((v, i) => {
+      const c = row.getCell(i + 1);
+      c.value = v;
+      c.font = { name: FONT, size: 16 };
+      c.alignment = center;
+      c.border = borderAll;
+    });
+  });
+
+  const totalRow = ws3.getRow(state.products.length + 3);
+  totalRow.height = 23.2;
+  ['合計','', sumAll['新裝'], sumAll['更換'], sumAll['出貨'],
+    sumAll['新裝'] + sumAll['更換'] + sumAll['出貨']].forEach((v, i) => {
+    const c = totalRow.getCell(i + 1);
+    c.value = v;
+    c.font = { name: FONT, size: 16, bold: true };
+    c.alignment = center;
+    c.border = borderAll;
+    c.fill = { type:'pattern', pattern:'solid', fgColor:{ argb: HEAD_FILL } };
+  });
+
+  const rng = ($('#fl-from').value || '不限') + ' ~ ' + ($('#fl-to').value || '不限');
+  const noteCell = ws3.getCell(state.products.length + 5, 1);
+  noteCell.value = '統計期間：' + rng + '（只計出庫，依流水頁篩選條件）';
+  noteCell.font = { name: FONT, size: 12 };
+
+  /* 三個用途的分項明細 */
+  let cur = state.products.length + 7;
+  ['新裝','更換','出貨'].forEach(pur => {
+    const list = outMoves.filter(m => (m.purpose || purposeOf(m)) === pur)
+                         .slice().sort((a,b) => String(a.date).localeCompare(String(b.date)));
+    const qtySum = list.reduce((s,m) => s + Number(m.qty||0), 0);
+
+    const titleRow = ws3.getRow(cur);
+    titleRow.height = 23.2;
+    const tc = titleRow.getCell(1);
+    tc.value = pur + '明細（' + list.length + ' 筆，合計 ' + qtySum + ' 件）';
+    tc.font = { name: FONT, size: 14, bold: true };
+    ws3.mergeCells('A' + cur + ':F' + cur);
+    cur += 1;
+
+    const cols = pur === '出貨'
+      ? ['日期','商品名稱','數量','收貨方','經手人','備註']
+      : ['日期','商品名稱','數量','車牌','電話','更換原因'];
+    const hr = ws3.getRow(cur);
+    hr.height = 20;
+    cols.forEach((h, i) => {
+      const c = hr.getCell(i + 1);
+      c.value = h;
+      c.font = { name: FONT, size: 12, bold: true };
+      c.alignment = center;
+      c.fill = { type:'pattern', pattern:'solid', fgColor:{ argb: HEAD_FILL } };
+      c.border = borderAll;
+    });
+    cur += 1;
+
+    if(!list.length){
+      const er = ws3.getRow(cur);
+      const c = er.getCell(1);
+      c.value = '（此期間沒有' + pur + '記錄）';
+      c.font = { name: FONT, size: 12 };
+      cur += 2;
+      return;
+    }
+
+    list.forEach(m => {
+      const p = productByCode(m.code);
+      const vals = pur === '出貨'
+        ? [m.date, p ? p.name : m.code, Number(m.qty||0), m.receiver || '', m.person || '', m.note || '']
+        : [m.date, p ? p.name : m.code, Number(m.qty||0), m.plate || '', m.phone || '', m.reason || ''];
+      const row = ws3.getRow(cur);
+      row.height = 19;
+      vals.forEach((v, i) => {
+        const c = row.getCell(i + 1);
+        c.value = v;
+        c.font = { name: FONT, size: 12 };
+        c.alignment = center;
+        c.border = borderAll;
+      });
+      cur += 1;
+    });
+    cur += 1;
+  });
+
+  const buf = await wb.xlsx.writeBuffer();
+  const blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Wonder庫存報表_' + todayStr().replace(/-/g,'') + '.xlsx';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast('已匯出 Excel 檔案（庫存＋流水＋用途統計）');
+});
+
+$('#backup').addEventListener('click', () => {
+  download('Wonder庫存備份_' + todayStr().replace(/-/g,'') + '.json',
+           JSON.stringify({version:1, exportedAt:new Date().toISOString(), products:state.products, moves:state.moves}, null, 2),
+           'application/json;charset=utf-8');
+  toast('已下載備份，請妥善保存');
+});
+
+$('#restore-btn').addEventListener('click', () => $('#restore-file').click());
+$('#hard-refresh').addEventListener('click', hardRefresh);
+(function showVer(){
+  const el = $('#app-ver');
+  if(el) el.textContent = 'v' + APP_VERSION;
+})();
+$('#restore-file').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try{
+      const d = JSON.parse(reader.result);
+      if(!d || !Array.isArray(d.products) || !Array.isArray(d.moves)) throw new Error('格式不符');
+      if(!confirm('還原會用備份內容覆蓋雲端現有資料，確定繼續？')) return;
+      await api('/api/restore', { method:'POST', body:{ products:d.products, moves:d.moves } });
+      await refresh();
+      toast('已還原備份：' + d.products.length + ' 個商品、' + d.moves.length + ' 筆流水');
+    }catch(err){
+      toast('還原失敗：' + (err.message || '檔案讀不進來'), true);
+    }finally{
+      e.target.value = '';
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+});
+
+/* =========================================================
+   初始化
+   ========================================================= */
+$('#today-label').textContent = todayStr();
+$('#f-date').value = todayStr();
+syncPurpose();
+syncRecordForm();
+renderAll();
+
+(async function boot(){
+  const saved = localStorage.getItem(PWD_KEY);
+  if(!saved){ showLogin(); return; }
+  AUTH = saved;
+  try{
+    await refresh();
+    hideLogin();
+  }catch(err){
+    if(err.code === 401){
+      AUTH = '';
+      localStorage.removeItem(PWD_KEY);
+      showLogin('密碼已失效，請重新登入');
+    }else{
+      showLogin(err.message || '連線失敗');
+    }
+  }
+})();
+</script>
 </body>
 </html>
