@@ -1,4 +1,4 @@
-const WORKER_URL = "https://這裡替換成你的-worker.workers.dev";
+const WORKER_URL = "https://taxi-stock-api.zhenrongwang025.worker.workers.dev";
 
 const loginBox = document.getElementById('loginBox');
 const mainApp = document.getElementById('mainApp');
