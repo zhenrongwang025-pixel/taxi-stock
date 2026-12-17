@@ -9,7 +9,7 @@
 <body>
 <div id="loginBox" class="login-wrap">
   <div class="card">
-    <h2>Wonder</h2>
+    <h2>Wonder 工作日誌</h2>
     <p>登入密碼</p>
     <input type="password" id="pwdInput" placeholder="輸入密碼">
     <button id="loginBtn">登入</button>
@@ -18,8 +18,93 @@
 </div>
 
 <div id="mainApp" class="hidden">
-  <h2>庫存管理系統</h2>
-  <p>登入成功，後續庫存表單、報表功能之後補上</p>
+  <div class="container">
+    <h2>的士設備庫存</h2>
+    <div class="row">
+      <button id="btnStock">庫存列表</button>
+      <button id="btnIn">入庫</button>
+      <button id="btnOut">出庫</button>
+      <button id="btnLog">流水</button>
+    </div>
+
+    <!-- 庫存列表 -->
+    <div id="panelStock" class="panel">
+      <h3>庫存清單</h3>
+      <table><thead><tr><th>品名</th><th>數量</th></tr></thead><tbody id="stockTable"></tbody></table>
+    </div>
+
+    <!-- 入庫表單 -->
+    <div id="panelIn" class="panel hidden">
+      <h3>入庫</h3>
+      <select id="inItem">
+        <option value="咪錶">咪錶</option>
+        <option value="N96pos機">N96pos機</option>
+        <option value="POS機座">POS機座</option>
+        <option value="Taxi旗燈">Taxi旗燈</option>
+        <option value="豐田四座殼">豐田四座殼</option>
+        <option value="豐田混能殼">豐田混能殼</option>
+        <option value="MIFA殼">MIFA殼</option>
+        <option value="豐田四座三叉牌">豐田四座三叉牌</option>
+        <option value="小露寶三叉牌">小露寶三叉牌</option>
+        <option value="大露寶三叉牌">大露寶三叉牌</option>
+        <option value="BYD5座三叉牌">BYD5座三叉牌</option>
+        <option value="BYD6座三叉牌">BYD6座三叉牌</option>
+        <option value="五菱三叉牌">五菱三叉牌</option>
+        <option value="創維三叉牌">創維三叉牌</option>
+      </select>
+      <input type="number" id="inQty" min="1" placeholder="數量">
+      <button id="submitIn">確認入庫</button>
+      <div class="msg" id="msgIn"></div>
+    </div>
+
+    <!-- 出庫表單 -->
+    <div id="panelOut" class="panel hidden">
+      <h3>出庫</h3>
+      <select id="outItem">
+        <option value="咪錶">咪錶</option>
+        <option value="N96pos機">N96pos機</option>
+        <option value="POS機座">POS機座</option>
+        <option value="Taxi旗燈">Taxi旗燈</option>
+        <option value="豐田四座殼">豐田四座殼</option>
+        <option value="豐田混能殼">豐田混能殼</option>
+        <option value="MIFA殼">MIFA殼</option>
+        <option value="豐田四座三叉牌">豐田四座三叉牌</option>
+        <option value="小露寶三叉牌">小露寶三叉牌</option>
+        <option value="大露寶三叉牌">大露寶三叉牌</option>
+        <option value="BYD5座三叉牌">BYD5座三叉牌</option>
+        <option value="BYD6座三叉牌">BYD6座三叉牌</option>
+        <option value="五菱三叉牌">五菱三叉牌</option>
+        <option value="創維三叉牌">創維三叉牌</option>
+      </select>
+      <input type="number" id="outQty" min="1" placeholder="數量">
+      <select id="outHandler">
+        <option value="斌哥">斌哥</option>
+        <option value="阿榮">阿榮</option>
+      </select>
+      <select id="outPurpose">
+        <option value="新裝">新裝</option>
+        <option value="更換">更換</option>
+        <option value="出貨">出貨</option>
+      </select>
+      <input type="text" id="outPlate" placeholder="車牌（首位大寫英文字母）">
+      <input type="text" id="outPhone" placeholder="聯絡電話">
+      <input type="text" id="outReceiver" placeholder="收貨方">
+      <input type="text" id="outReason" placeholder="更換原因">
+      <button id="submitOut">確認出庫</button>
+      <div class="msg" id="msgOut"></div>
+    </div>
+
+    <!-- 流水 -->
+    <div id="panelLog" class="panel hidden">
+      <h3>出入庫流水</h3>
+      <table>
+        <thead>
+          <tr><th>時間</th><th>類型</th><th>品名</th><th>數量</th><th>經手</th><th>用途</th><th>車牌</th><th>收貨方</th><th>原因</th></tr>
+        </thead>
+        <tbody id="logTable"></tbody>
+      </table>
+    </div>
+  </div>
 </div>
 
 <script src="app.js"></script>
